@@ -227,7 +227,7 @@ export async function check(app, pad, { kind, expected, state, options }) {
     pad.clear();
     if (state.unclear >= 3) return rescue();
     app.say(
-      kind === 'number' && filled.length > 1
+      kind === 'number' && (filled.length > 1 || expected.length > 1)
         ? 'Tomu nerozumím. Napiš to prosím znovu, pěkně velké. Každou číslici do jednoho okénka.'
         : 'Tomu nerozumím. Napiš to prosím znovu, pěkně velké.',
     );

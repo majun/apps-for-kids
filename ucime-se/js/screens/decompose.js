@@ -88,7 +88,7 @@ export function render(root, app) {
       showBeads = true;
       draw();
       wiggle(root.querySelector('#ans'));
-      app.say(`${given()} a ${wrong} je ${given() + wrong}. | V domečku ale bydlí ${task.n}. | Spočítej korálky a zkus to znovu.`);
+      app.say(`${task.left ? `${wrong} a ${given()}` : `${given()} a ${wrong}`} je ${given() + wrong}. | V domečku ale bydlí ${task.n}. | Spočítej korálky a zkus to znovu.`);
     }
   }
 

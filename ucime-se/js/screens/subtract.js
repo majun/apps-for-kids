@@ -107,6 +107,8 @@ export function render(root, app) {
       app.say(
         removed.size === task.b
           ? 'Skoro. Spočítej korálky, které zůstaly, a zkus to znovu.'
+          : removed.size > task.b
+          ? `Skoro. Odebrat máš jen ${beads(task.b)}. Ťukni na zhasnuté korálky a vrať je zpátky.`
           : `Skoro. Ťukni na ${beads(task.b)}, ať zmizí. Pak spočítej, kolik jich zůstalo.`,
       );
     }

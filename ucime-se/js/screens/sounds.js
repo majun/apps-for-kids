@@ -28,7 +28,7 @@ function audible(word, i) {
 
 /** Písmena vhodná pro otázku „kde slyšíš…“: v jednom exempláři, bez diakritiky, slyšitelná. */
 export function targets(word) {
-  return [...word].filter((ch, i, a) => /[A-Z]/.test(ch) && a.indexOf(ch) === a.lastIndexOf(ch) && audible(word, i));
+  return [...word].filter((ch, i, a) => /[A-XZ]/.test(ch) && a.indexOf(ch) === a.lastIndexOf(ch) && audible(word, i));
 }
 
 export function position(word, ch) {

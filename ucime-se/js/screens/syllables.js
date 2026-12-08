@@ -14,16 +14,24 @@ export function consonants(settings) {
   return [...learned, ...extra].slice(0, Math.max(4, learned.length));
 }
 
+// DI/TI/NI se čte „ďi/ťi/ňi“ – to se probírá až později, proto tyto slabiky vynecháváme.
+const SOFT = new Set(['D', 'T', 'N']);
+const allowed = (c, v) => !(SOFT.has(c) && v === 'I');
+
 export function makeTask(cons, kind) {
-  const c = pick(cons);
-  const v = pick(SYL_VOWELS);
+  let c;
+  let v;
+  do {
+    c = pick(cons);
+    v = pick(SYL_VOWELS);
+  } while (!allowed(c, v));
   const syl = c + v;
   // rušivé možnosti: stejná souhláska s jinou samohláskou a jiná souhláska se stejnou samohláskou
-  const c2 = pick(cons.filter((x) => x !== c));
-  const v2 = pick(SYL_VOWELS.filter((x) => x !== v));
+  const c2 = pick(cons.filter((x) => x !== c && allowed(x, v)));
+  const v2 = pick(SYL_VOWELS.filter((x) => x !== v && allowed(c, x)));
+  const v3 = pick(SYL_VOWELS.filter((x) => x !== v && x !== v2 && x !== 'I'));
   const c3 = pick(cons.filter((x) => x !== c && x !== c2)) ?? c2;
-  const v3 = pick(SYL_VOWELS.filter((x) => x !== v && x !== v2));
-  const options = shuffle([syl, c + v2, c2 + v, Math.random() < 0.5 ? c3 + v3 : c2 + v3]).filter((x, i, a) => a.indexOf(x) === i).slice(0, 3);
+  const options = shuffle([syl, c + v2, c2 + v, Math.random() < 0.5 ? c3 + v3 : c2 + v3].filter((o) => allowed(o[0], o[1]))).filter((x, i, a) => a.indexOf(x) === i).slice(0, 3);
   if (!options.includes(syl)) options[0] = syl;
   return { syl, c, v, kind, options: shuffle(options), consOptions: shuffle([c, ...shuffle(cons.filter((x) => x !== c)).slice(0, 3)]) };
 }

@@ -253,6 +253,7 @@ test('syllables: correct one is always offered, options are unique', () => {
     assert.ok(t.options.includes(t.syl));
     assert.equal(new Set(t.options).size, 3);
     assert.ok(t.consOptions.includes(t.c));
+    for (const o of t.options) assert.doesNotMatch(o, /^[DTN]I$/); // „ďi/ťi/ňi“ až později
   }
 });
 
@@ -262,6 +263,7 @@ test('sound analysis uses only words where letters = sounds, and audible targets
   assert.ok(!targets('LEV').includes('V')); // zní „lef“
   assert.ok(!targets('JEŘÁB').includes('B')); // zní „jeřáp“
   assert.ok(!targets('KOČKA').includes('K')); // dvakrát
+  assert.ok(!targets('RYBA').includes('Y')); // hlas by řekl „ypsilon“, slyšíme [i]
   assert.equal(position('PES', 'P'), 'start');
   assert.equal(position('PES', 'E'), 'middle');
   assert.equal(position('PES', 'S'), 'end');
