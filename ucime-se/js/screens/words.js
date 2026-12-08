@@ -1,0 +1,112 @@
+import { allWords, wordLevel, ALPHABET, VOWELS, letterName } from '../content.js';
+import { header, dots, shuffle, celebrate, wiggle } from '../ui.js';
+
+const PER_SET = 6;
+
+/** Slova pro danou úroveň, slova z oblíbeného motivu napřed. */
+export function wordPool(settings, level) {
+  const words = allWords(settings.customWords);
+  let pool = words.filter((w) => wordLevel(w.w) === level);
+  if (pool.length < 3) pool = words.filter((w) => wordLevel(w.w) <= level);
+  const themed = shuffle(pool.filter((w) => w.t === settings.theme || w.custom));
+  const rest = shuffle(pool.filter((w) => !(w.t === settings.theme || w.custom)));
+  return [...themed, ...rest];
+}
+
+export function letterBox(word, extra = 8) {
+  const letters = new Set([...word]);
+  const others = shuffle(ALPHABET.filter((c) => !letters.has(c) && /[A-Z]/.test(c)));
+  for (const c of others) {
+    if (letters.size >= new Set([...word]).size + extra) break;
+    letters.add(c);
+  }
+  return ALPHABET.filter((c) => letters.has(c));
+}
+
+export function render(root, app) {
+  const s = app.settings;
+  let index = 0;
+  let queue = [];
+  let word;
+  let slots;
+  let box;
+  let firstTry = true;
+
+  function next() {
+    if (!queue.length) queue = wordPool(s, app.store.data.levels.words);
+    word = queue.shift();
+    slots = Array([...word.w].length).fill(null);
+    box = letterBox(word.w);
+    firstTry = true;
+    draw();
+    app.instruct(`Co je na obrázku? ${word.w.toLowerCase()}. Slož to slovo z písmen.`);
+  }
+
+  function draw() {
+    const letters = [...word.w];
+    root.innerHTML = `
+      ${header('Slož slovo podle obrázku', dots(PER_SET, index))}
+      <main class="words-layout">
+        <section class="panel word-card">
+          <button class="picture" id="pic" aria-label="Řekni slovo">${word.e}</button>
+          <div class="slots" id="slots">
+            ${letters.map((_, i) => `<button class="slot ${slots[i] ? 'full ' + (VOWELS.has(slots[i]) ? 'v' : 'c') : ''} ${slots.indexOf(null) === i ? 'next' : ''}" data-slot="${i}">${slots[i] ?? ''}</button>`).join('')}
+          </div>
+        </section>
+        <section class="panel letter-box">
+          <strong>Krabice s písmeny</strong>
+          <div class="letters">
+            ${box.map((c) => `<button class="letter ${VOWELS.has(c) ? 'v' : 'c'}" data-letter="${c}">${c}</button>`).join('')}
+          </div>
+        </section>
+        <aside class="side">
+          <button class="btn btn-main" id="readit">Přečti mi to</button>
+          <p class="small">Samohlásky jsou modré, souhlásky červené. Ťukni na písmeno ve slově a vrátí se zpět.</p>
+        </aside>
+      </main>`;
+
+    root.querySelector('#pic').addEventListener('click', () => app.say(word.w.toLowerCase()));
+    root.querySelectorAll('[data-letter]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const c = b.dataset.letter;
+        app.say(letterName(c));
+        const i = slots.indexOf(null);
+        if (i === -1) return;
+        slots[i] = c;
+        draw();
+        if (!slots.includes(null)) check();
+      }),
+    );
+    root.querySelectorAll('[data-slot]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const i = Number(b.dataset.slot);
+        if (slots[i]) {
+          slots[i] = null;
+          draw();
+        }
+      }),
+    );
+    root.querySelector('#readit').addEventListener('click', () => {
+      const made = slots.map((c) => c ?? '').join('');
+      app.say(made ? made.toLowerCase() : 'Zatím tu nic není.');
+    });
+  }
+
+  async function check() {
+    const made = slots.join('');
+    if (made === word.w) {
+      app.store.record('words', word.w, firstTry);
+      app.store.result('words', firstTry, 3, 4);
+      await celebrate(app, `${word.w.toLowerCase()}! Výborně!`, 1600);
+      if (app.taskCompleted('words')) return;
+      index = (index + 1) % PER_SET;
+      next();
+    } else {
+      firstTry = false;
+      wiggle(root.querySelector('#slots'));
+      setTimeout(() => app.say(`Tady je napsáno: ${made.toLowerCase()}. Poslouchej: ${word.w.toLowerCase()}. Co změníš?`), 300);
+    }
+  }
+
+  next();
+}

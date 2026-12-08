@@ -1,0 +1,89 @@
+// Obsah: motivy, slova, jména písmen, barvy montessori korálků.
+
+export const THEMES = {
+  auta: { name: 'Auta', items: ['🚗', '🚌', '🚕', '🚓', '🚜', '🚒', '🚑', '🏎️'], helper: '🚗' },
+  dino: { name: 'Dinosauři', items: ['🦖', '🦕', '🥚', '🦴', '🌋', '🐊'], helper: '🦕' },
+  vesmir: { name: 'Vesmír', items: ['🚀', '🪐', '🌙', '⭐', '🛸', '👽'], helper: '🚀' },
+};
+
+export const WORDS = [
+  { w: 'AUTO', e: '🚗', t: 'auta' },
+  { w: 'BUS', e: '🚌', t: 'auta' },
+  { w: 'VLAK', e: '🚂', t: 'auta' },
+  { w: 'KOLO', e: '🚲', t: 'auta' },
+  { w: 'TAXI', e: '🚕', t: 'auta' },
+  { w: 'LOĎ', e: '🚢', t: 'auta' },
+  { w: 'TRAKTOR', e: '🚜', t: 'auta' },
+  { w: 'MOTORKA', e: '🏍️', t: 'auta' },
+  { w: 'DINO', e: '🦖', t: 'dino' },
+  { w: 'VEJCE', e: '🥚', t: 'dino' },
+  { w: 'KOST', e: '🦴', t: 'dino' },
+  { w: 'LES', e: '🌲', t: 'dino' },
+  { w: 'SOPKA', e: '🌋', t: 'dino' },
+  { w: 'DRAK', e: '🐉', t: 'dino' },
+  { w: 'LIST', e: '🍃', t: 'dino' },
+  { w: 'RAKETA', e: '🚀', t: 'vesmir' },
+  { w: 'MĚSÍC', e: '🌙', t: 'vesmir' },
+  { w: 'HVĚZDA', e: '⭐', t: 'vesmir' },
+  { w: 'SLUNCE', e: '☀️', t: 'vesmir' },
+  { w: 'ZEMĚ', e: '🌍', t: 'vesmir' },
+  { w: 'UFO', e: '🛸', t: 'vesmir' },
+  { w: 'OKO', e: '👁️' },
+  { w: 'LEV', e: '🦁' },
+  { w: 'PES', e: '🐶' },
+  { w: 'DŮM', e: '🏠' },
+  { w: 'MÍČ', e: '⚽' },
+  { w: 'NOS', e: '👃' },
+  { w: 'SÝR', e: '🧀' },
+  { w: 'RYBA', e: '🐟' },
+  { w: 'LAMA', e: '🦙' },
+  { w: 'MRAK', e: '☁️' },
+  { w: 'DORT', e: '🎂' },
+  { w: 'KOČKA', e: '🐱' },
+  { w: 'MEDVĚD', e: '🐻' },
+  { w: 'JABLKO', e: '🍎' },
+];
+
+/** Úroveň slova podle délky: 1 = do 3 písmen, 2 = 4 písmena, 3 = delší. */
+export function wordLevel(w) {
+  const n = [...w].length;
+  return n <= 3 ? 1 : n === 4 ? 2 : 3;
+}
+
+/** Slova včetně vlastních od rodiče (řádek: "SLOVO emoji"). */
+export function allWords(customText = '') {
+  const custom = customText
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => {
+      const [w, ...rest] = l.split(/\s+/);
+      return { w: w.toUpperCase(), e: rest.join(' ') || '❓', custom: true };
+    });
+  return [...WORDS, ...custom];
+}
+
+export const ALPHABET = [...'AÁBCČDĎEÉĚFGHIÍJKLMNŇOÓPQRŘSŠTŤUÚŮVWXYÝZŽ'];
+export const VOWELS = new Set([...'AÁEÉĚIÍOÓUÚŮYÝ']);
+
+const NAMES = {
+  A: 'á', Á: 'dlouhé á', B: 'bé', C: 'cé', Č: 'čé', D: 'dé', Ď: 'ďé', E: 'é', É: 'dlouhé é', Ě: 'é s háčkem',
+  F: 'ef', G: 'gé', H: 'há', I: 'í', Í: 'dlouhé í', J: 'jé', K: 'ká', L: 'el', M: 'em', N: 'en', Ň: 'eň',
+  O: 'ó', Ó: 'dlouhé ó', P: 'pé', Q: 'kvé', R: 'er', Ř: 'eř', S: 'es', Š: 'eš', T: 'té', Ť: 'ťé',
+  U: 'ú', Ú: 'dlouhé ú', Ů: 'ú s kroužkem', V: 'vé', W: 'dvojité vé', X: 'iks', Y: 'ypsilon', Ý: 'dlouhé ypsilon',
+  Z: 'zet', Ž: 'žet',
+};
+
+export function letterName(ch) {
+  return NAMES[ch] ?? ch;
+}
+
+/** Montessori barvy tyček 1–10. */
+export const BEAD_COLORS = {
+  1: '#e53935', 2: '#43a047', 3: '#ec407a', 4: '#fdd835', 5: '#4fc3f7',
+  6: '#8e24aa', 7: '#f5f5f5', 8: '#8d6e63', 9: '#1e3a8a', 10: '#d4a017',
+};
+
+export const DEFAULT_LETTER_ORDER = 'AMLEIOUSPTJYNVDKRZCBHFGXQW';
+
+export const PRAISE = ['Výborně!', 'Super!', 'Paráda!', 'To je ono!', 'Skvělá práce!', 'Bezva!'];

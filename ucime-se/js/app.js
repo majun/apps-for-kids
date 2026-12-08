@@ -1,0 +1,100 @@
+import { Store } from './store.js';
+import { speak } from './speech.js';
+import * as home from './screens/home.js';
+import * as beads from './screens/beads.js';
+import * as compare from './screens/compare.js';
+import * as missing from './screens/missing.js';
+import * as write from './screens/write.js';
+import * as words from './screens/words.js';
+import * as read from './screens/read.js';
+import * as first from './screens/first.js';
+import * as done from './screens/done.js';
+import * as parent from './screens/parent.js';
+
+const SCREENS = { home, beads, compare, missing, write, words, read, first, done, parent };
+const ACTIVITY_SCREENS = new Set(['beads', 'compare', 'missing', 'write', 'words', 'read', 'first']);
+
+class App {
+  constructor(root) {
+    this.root = root;
+    this.store = new Store();
+    this.cleanup = null;
+    this.instruction = '';
+    this.lastInteraction = Date.now();
+    this.parentUnlocked = false;
+
+    addEventListener('hashchange', () => this.route());
+    for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => (this.lastInteraction = Date.now()), true);
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('[data-say]')) this.say(this.instruction);
+    });
+    document.addEventListener('visibilitychange', () => document.hidden && this.store.save());
+    setInterval(() => this.tick(), 1000);
+    this.route();
+  }
+
+  get settings() {
+    return this.store.settings;
+  }
+
+  say(text) {
+    speak(text);
+  }
+
+  /** Nastaví zadání aktuální úlohy a přečte ho. */
+  instruct(text) {
+    this.instruction = text;
+    this.say(text);
+  }
+
+  go(hash) {
+    if (location.hash === '#' + hash) this.route();
+    else location.hash = hash;
+  }
+
+  isLocked() {
+    const t = this.store.today();
+    return this.settings.lockAfterGoal && t.finished;
+  }
+
+  route() {
+    const [name = 'home', arg] = (location.hash.slice(1) || 'home').split('/');
+    let screen = SCREENS[name] ? name : 'home';
+    if (ACTIVITY_SCREENS.has(screen) && this.isLocked()) screen = 'home';
+    if (screen !== 'parent') this.parentUnlocked = false;
+    this.cleanup?.();
+    this.cleanup = null;
+    this.screen = screen;
+    this.instruction = '';
+    window.speechSynthesis?.cancel();
+    this.root.innerHTML = '';
+    this.root.className = 'screen screen-' + screen;
+    this.cleanup = SCREENS[screen].render(this.root, this, arg) || null;
+  }
+
+  tick() {
+    if (document.hidden || !ACTIVITY_SCREENS.has(this.screen)) return;
+    if (Date.now() - this.lastInteraction > 60_000) return; // nepočítáme, když u tabletu nikdo není
+    this.store.addSecond();
+    if (this.store.today().seconds % 15 === 0) this.store.save();
+  }
+
+  /** Volá se po každé dokončené úloze. Po splnění denního cíle ukáže „Dnes hotovo“. */
+  taskCompleted(activity) {
+    this.store.count(activity);
+    const t = this.store.today();
+    if (this.store.goalReached() && !t.doneShown) {
+      t.doneShown = true;
+      this.store.save();
+      this.go('done');
+      return true;
+    }
+    return false;
+  }
+}
+
+window.app = new App(document.getElementById('app'));
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}

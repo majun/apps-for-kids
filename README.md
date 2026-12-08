@@ -1,0 +1,49 @@
+# Učíme se
+
+Aplikace pro prvňáčka na procvičování čísel 0–20, písmen a slov. Navržená podle montessori principů: dítě si samo vybírá činnost, chybu si samo najde (kontrolní karta, spočítání korálků, dvojice) a nejsou tu body ani časovač. Zadání čte nahlas český hlas, takže dítě nemusí umět číst.
+
+Cílové zařízení: tablet Lenovo Tab M10 Plus (3rd Gen) se stylusem, na šířku. Funguje ale v jakémkoli moderním prohlížeči.
+
+## Co aplikace umí
+
+| Oblast | Činnost |
+|---|---|
+| Čísla | Sčítání s montessori korálkovými tyčkami, porovnávání `< > =` (4 úrovně), kde chybí číslo v řadě, psaní číslic 0–20 |
+| Písmena | Psaní velkých tiskacích písmen A–Z stylusem (prst jako záloha), pohyblivá abeceda (skládání slov), čtení s třídílnými kartičkami, na co slovo začíná |
+| Konec dne | Po splnění denního cíle (výchozí 30 minut) obrazovka „Dnes hotovo“ a volitelné zamknutí do zítřka |
+| Rodič | Vstup: podržet zámek 3 sekundy a vyřešit příklad. Přehled, co dítě umí, galerie jeho písmen, nastavení a pracovní listy k tisku (A4 / PDF) |
+
+Psaní má 4 kroky jako smirková písmena: ukázka, obtahování v šedé cestě, podle teček, samostatně na řádek. Aplikace hlídá začátek tahu u zelené tečky, směr i pořadí tahů. Když se píše perem, dotyky dlaně se ignorují.
+
+Motivy: auta, dinosauři, vesmír (mění obrázky, ne učivo). Úroveň obtížnosti se přizpůsobuje sama.
+
+## Jak dostat aplikaci do tabletu
+
+Aplikace je PWA, tedy webová stránka, která se instaluje jako aplikace a pak funguje offline. Potřebuje být na adrese s HTTPS.
+
+1. Nahrajte složku `ucime-se/` na libovolný statický hosting, například:
+   - **Netlify Drop** (app.netlify.com/drop): složku stačí přetáhnout do prohlížeče, zdarma.
+   - **GitHub Pages**: v nastavení repozitáře Pages, zdroj = tato větev, složka `/ucime-se` (u soukromého repozitáře vyžaduje placený plán GitHubu).
+   - **Cloudflare Pages**: zdarma.
+2. Na tabletu otevřete adresu v Chrome, v menu zvolte **Instalovat aplikaci** (nebo **Přidat na plochu**).
+3. Spusťte ji z plochy: poběží přes celou obrazovku a bez internetu.
+
+**Český hlas:** pokud aplikace mlčí nebo mluví anglicky, nainstalujte v Androidu český hlas: *Nastavení › Systém › Jazyky › Převod textu na řeč › Google › Instalovat hlasová data › Čeština*. V aplikaci ho otestujete v rodičovské části (Nastavení › Vyzkoušet hlas).
+
+**Stylus:** aktivní pero (např. Lenovo Precision Pen 2) se pozná jako pero a má přesnější kontrolu tahu. Pasivní gumový stylus se chová jako prst, i to funguje, jen s větší tolerancí.
+
+## Vývoj
+
+Bez build kroku, čisté HTML, CSS a JavaScript (ES moduly).
+
+```bash
+npm start      # http://localhost:8080
+npm test       # testy logiky (kontrola tahů, generátory úloh, ukládání)
+```
+
+- `ucime-se/js/strokes.js`: tvary písmen a číslic jako tahy a kontrola obtahování
+- `ucime-se/js/screens/`: jednotlivé obrazovky
+- `ucime-se/js/content.js`: slova, motivy, barvy korálků
+- Po změně souborů zvyšte `VERSION` v `ucime-se/sw.js`, aby si tablet stáhl novou verzi.
+
+Data (pokrok, nastavení, galerie) zůstávají jen v tabletu (localStorage).
