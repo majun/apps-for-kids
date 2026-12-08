@@ -14,7 +14,7 @@ export function makeTask(level, max) {
   return { a, b, sum: a + b };
 }
 
-function bar(n) {
+export function bar(n) {
   if (n > 10) return bar(10) + bar(n - 10);
   const c = BEAD_COLORS[n];
   return `<span class="bead-bar">${`<i class="bead" style="--c:${c}"></i>`.repeat(n)}</span>`;

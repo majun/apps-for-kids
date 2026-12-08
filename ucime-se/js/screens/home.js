@@ -3,16 +3,25 @@ import { ICON, esc } from '../ui.js';
 
 const NUMBERS = [
   { id: 'beads', href: '#beads', title: 'Sčítání s korálky', art: '<span class="art-beads"><i style="background:#ec407a"></i><i style="background:#ec407a"></i><i style="background:#ec407a"></i><b>+</b><i style="background:#fdd835"></i><i style="background:#fdd835"></i></span>' },
+  { id: 'subtract', href: '#subtract', title: 'Odčítání', art: '<span class="art-beads"><i style="background:#8e24aa"></i><i style="background:#8e24aa"></i><i style="background:#8e24aa"></i><i class="gone" style="background:#8e24aa"></i><i class="gone" style="background:#8e24aa"></i></span>' },
   { id: 'compare', href: '#compare', title: 'Co je víc?', art: '<span class="art-big">&lt; &gt; =</span>' },
-  { id: 'writeNumbers', href: '#write/numbers', title: 'Psaní číslic', art: '<span class="art-glyph">7</span>' },
+  { id: 'count', href: '#count', title: 'Spočítej a napiš', art: '<span class="art-row">🚗🚗🚗 → <u>3</u></span>' },
+  { id: 'dictNumbers', href: '#dictNumbers', title: 'Diktát čísel', art: '<span class="art-row">🔊 → 12</span>' },
+  { id: 'decompose', href: '#decompose', title: 'Domeček čísel', art: '<span class="art-row">🏠 7 = 3 + <u>?</u></span>' },
+  { id: 'numberline', href: '#numberline', title: 'Číselná osa', art: '<span class="art-row art-line">0 · · 🚗 · · 6</span>' },
   { id: 'missing', href: '#missing', title: 'Kde chybí číslo?', art: '<span class="art-row">4 5 <u>&nbsp;?&nbsp;</u> 7</span>' },
+  { id: 'writeNumbers', href: '#write/numbers', title: 'Psaní číslic', art: '<span class="art-glyph">7</span>' },
 ];
 
 const LETTERS = [
   { id: 'writeLetters', href: '#write/letters', title: 'Psaní písmen', art: '<span class="art-glyph">M</span>' },
+  { id: 'dictLetters', href: '#dictLetters', title: 'Diktát písmen', art: '<span class="art-row">🔊 → <b class="c">L</b></span>' },
+  { id: 'sounds', href: '#sounds', title: 'Kde slyšíš hlásku?', art: '<span class="art-row">👂 <i class="art-pos"><i class="on"></i><i></i><i></i></i></span>' },
+  { id: 'syllables', href: '#syllables', title: 'Slabiky', art: '<span class="art-row"><b class="c">M</b><b class="v">A</b>&nbsp;<b class="c">L</b><b class="v">E</b></span>' },
+  { id: 'first', href: '#first', title: 'První písmeno', art: '<span class="art-row">🦁 → L ?</span>' },
   { id: 'words', href: '#words', title: 'Skládám slova', art: '<span class="art-row"><b class="v">A</b><b class="c">U</b><b class="c">T</b><b class="v">O</b></span>' },
   { id: 'read', href: '#read', title: 'Čtu a přiřazuji', art: '<span class="art-row">🚀 ↔ RAKETA</span>' },
-  { id: 'first', href: '#first', title: 'První písmeno', art: '<span class="art-row">🦁 → L ?</span>' },
+  { id: 'memory', href: '#memory', title: 'Pexeso', art: '<span class="art-row">🐶 ⇄ PES</span>' },
 ];
 
 function tiles(list, enabled, locked) {

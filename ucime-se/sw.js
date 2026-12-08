@@ -1,6 +1,6 @@
 // Offline režim: s internetem se vždy načte nejnovější verze z webu,
 // bez internetu se použije poslední uložená kopie v tabletu.
-const VERSION = 'ucime-se-v3';
+const VERSION = 'ucime-se-v4';
 const TIMEOUT_MS = 4000;
 const FILES = [
   './',
@@ -16,6 +16,8 @@ const FILES = [
   './js/content.js',
   './js/strokes.js',
   './js/ui.js',
+  './js/recognizer.js',
+  './js/pad.js',
   './js/screens/home.js',
   './js/screens/beads.js',
   './js/screens/compare.js',
@@ -27,6 +29,15 @@ const FILES = [
   './js/screens/done.js',
   './js/screens/parent.js',
   './js/screens/worksheet.js',
+  './js/screens/count.js',
+  './js/screens/dictNumbers.js',
+  './js/screens/subtract.js',
+  './js/screens/decompose.js',
+  './js/screens/numberline.js',
+  './js/screens/syllables.js',
+  './js/screens/sounds.js',
+  './js/screens/dictLetters.js',
+  './js/screens/memory.js',
 ];
 
 self.addEventListener('install', (e) => {

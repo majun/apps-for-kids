@@ -3,7 +3,10 @@ import { DEFAULT_LETTER_ORDER } from './content.js';
 
 const KEY = 'ucime-se-v1';
 
-export const ACTIVITIES = ['beads', 'compare', 'missing', 'writeNumbers', 'writeLetters', 'words', 'read', 'first'];
+export const ACTIVITIES = [
+  'beads', 'subtract', 'compare', 'missing', 'count', 'dictNumbers', 'decompose', 'numberline', 'writeNumbers',
+  'writeLetters', 'dictLetters', 'syllables', 'sounds', 'words', 'read', 'first', 'memory',
+];
 
 export function defaults() {
   return {
@@ -20,7 +23,7 @@ export function defaults() {
     },
     // letters/numbers = psaní; seenLetters/seenNumbers = poznávání (výběr, počítání)
     progress: { letters: {}, numbers: {}, words: {}, seenLetters: {}, seenNumbers: {} },
-    levels: { beads: 1, compare: 1, words: 1, read: 1 },
+    levels: { beads: 1, compare: 1, words: 1, read: 1, count: 1, dictNumbers: 1, subtract: 1, decompose: 1, numberline: 1, sounds: 1, memory: 1 },
     streaks: {},
     days: {},
     gallery: [],

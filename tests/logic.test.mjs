@@ -179,3 +179,107 @@ test('all app modules load (catches syntax errors)', async () => {
   }
   await import('../ucime-se/js/ui.js');
 });
+
+// ---------- Nové panely ----------
+import { recognize, verify, REJECT_SCORE, DIGITS, LETTERS } from '../ucime-se/js/recognizer.js';
+import { makeTask as countTask } from '../ucime-se/js/screens/count.js';
+import { makeTask as subTask } from '../ucime-se/js/screens/subtract.js';
+import { makeTask as decTask } from '../ucime-se/js/screens/decompose.js';
+import { makeTask as lineTask } from '../ucime-se/js/screens/numberline.js';
+import { makeTask as sylTask, consonants } from '../ucime-se/js/screens/syllables.js';
+import { SOUND_WORDS, targets, position, makeTask as soundTask } from '../ucime-se/js/screens/sounds.js';
+import { makeDeck } from '../ucime-se/js/screens/memory.js';
+import { defaults } from '../ucime-se/js/store.js';
+
+test('recognizer: every clean glyph is recognized as itself', () => {
+  for (const ch of DIGITS) assert.equal(recognize(glyph(ch).strokes, DIGITS)[0].label, ch, ch);
+  for (const ch of LETTERS) assert.equal(recognize(glyph(ch).strokes, LETTERS)[0].label, ch, ch);
+});
+
+test('recognizer: shaky, slanted and reversed writing is still mostly recognized', () => {
+  let seed = 3;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  let ok = 0;
+  let total = 0;
+  for (const ch of DIGITS)
+    for (let k = 0; k < 15; k++) {
+      const sh = (rnd() - 0.5) * 0.4;
+      const st = glyph(ch).strokes.map((s) => {
+        const dense = [];
+        for (let i = 1; i < s.length; i++) for (let j = 0; j < 5; j++) dense.push([s[i - 1][0] + ((s[i][0] - s[i - 1][0]) * j) / 5, s[i - 1][1] + ((s[i][1] - s[i - 1][1]) * j) / 5]);
+        dense.push(s[s.length - 1]);
+        return dense.map(([x, y]) => [x + sh * (50 - y) + (rnd() - 0.5) * 4, y + (rnd() - 0.5) * 4]);
+      });
+      if (rnd() < 0.3) st.forEach((s) => s.reverse());
+      total++;
+      if (verify(st, ch).status === 'ok') ok++;
+    }
+  assert.ok(ok / total > 0.93, `${ok}/${total}`);
+});
+
+test('recognizer: scribbles are "unclear", empty is "empty"', () => {
+  let seed = 11;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let k = 0; k < 20; k++) {
+    const st = [];
+    let x = 50, y = 50;
+    for (let i = 0; i < 40; i++) st.push([(x += (rnd() - 0.5) * 50), (y += (rnd() - 0.5) * 50)]);
+    assert.ok(recognize([st])[0].score > REJECT_SCORE);
+  }
+  assert.equal(verify([], '3').status, 'empty');
+});
+
+test('number generators stay in range', () => {
+  for (let i = 0; i < 500; i++) {
+    for (const lv of [1, 2]) {
+      const c = countTask(lv, 20).n;
+      assert.ok(c >= 1 && c <= (lv === 1 ? 10 : 20));
+      const s = subTask(lv, 20);
+      assert.ok(s.b >= 1 && s.diff >= 1 && s.a <= (lv === 1 ? 10 : 20));
+      const l = lineTask(lv, 20);
+      assert.ok(l.end >= 0 && l.end <= l.top && l.k >= 1);
+    }
+    const d = decTask();
+    assert.ok(d.n >= 2 && d.n <= 10 && d.a >= 1 && d.b >= 1 && d.a + d.b === d.n);
+  }
+});
+
+test('syllables: correct one is always offered, options are unique', () => {
+  const cons = consonants(defaults().settings);
+  assert.ok(cons.length >= 4);
+  for (let i = 0; i < 300; i++) {
+    const t = sylTask(cons, 'find');
+    assert.equal(t.options.length, 3);
+    assert.ok(t.options.includes(t.syl));
+    assert.equal(new Set(t.options).size, 3);
+    assert.ok(t.consOptions.includes(t.c));
+  }
+});
+
+test('sound analysis uses only words where letters = sounds, and audible targets', () => {
+  for (const w of SOUND_WORDS) assert.doesNotMatch(w.w, /CH|OU|AU|Ě|X|[DTN][IÍ]/);
+  assert.ok(!SOUND_WORDS.some((w) => w.w === 'AUTO' || w.w === 'MĚSÍC'));
+  assert.ok(!targets('LEV').includes('V')); // zní „lef“
+  assert.ok(!targets('JEŘÁB').includes('B')); // zní „jeřáp“
+  assert.ok(!targets('KOČKA').includes('K')); // dvakrát
+  assert.equal(position('PES', 'P'), 'start');
+  assert.equal(position('PES', 'E'), 'middle');
+  assert.equal(position('PES', 'S'), 'end');
+  for (let i = 0; i < 200; i++) {
+    const t = soundTask('where', 1, [...'AMLEIOUSPTJY']);
+    assert.equal([...t.word.w].filter((c) => c === t.ch).length, 1);
+    assert.equal(position(t.word.w, t.ch), t.answer);
+    const c = soundTask('count', 1, []);
+    assert.ok(c.answer <= 4 && c.answer >= 2);
+  }
+});
+
+test('memory deck: pairs with different pictures and first letters', () => {
+  for (let i = 0; i < 100; i++) {
+    const d = makeDeck(6, 'auta');
+    assert.equal(d.length, 12);
+    const words = d.filter((c) => c.kind === 'word').map((c) => c.w.w);
+    assert.equal(new Set(words.map((w) => w[0])).size, 6);
+    assert.ok(words.every((w) => [...w].length <= 4));
+  }
+});

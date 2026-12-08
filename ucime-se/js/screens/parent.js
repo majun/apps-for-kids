@@ -7,6 +7,9 @@ import { worksheetHtml } from './worksheet.js';
 const ACT_LABEL = {
   beads: 'Korálky', compare: 'Porovnávání', missing: 'Číselná řada', writeNumbers: 'Psaní číslic',
   writeLetters: 'Psaní písmen', words: 'Skládání slov', read: 'Čtení', first: 'První písmeno',
+  count: 'Spočítej a napiš', dictNumbers: 'Diktát čísel', subtract: 'Odčítání', decompose: 'Rozklad čísel (domeček)',
+  numberline: 'Číselná osa', syllables: 'Slabiky', sounds: 'Sluchová analýza', dictLetters: 'Diktát písmen',
+  memory: 'Pexeso obrázek–slovo',
 };
 
 export function render(root, app) {

@@ -8,11 +8,26 @@ import * as write from './screens/write.js';
 import * as words from './screens/words.js';
 import * as read from './screens/read.js';
 import * as first from './screens/first.js';
+import * as count from './screens/count.js';
+import * as dictNumbers from './screens/dictNumbers.js';
+import * as subtract from './screens/subtract.js';
+import * as decompose from './screens/decompose.js';
+import * as numberline from './screens/numberline.js';
+import * as syllables from './screens/syllables.js';
+import * as sounds from './screens/sounds.js';
+import * as dictLetters from './screens/dictLetters.js';
+import * as memory from './screens/memory.js';
 import * as done from './screens/done.js';
 import * as parent from './screens/parent.js';
 
-const SCREENS = { home, beads, compare, missing, write, words, read, first, done, parent };
-const ACTIVITY_SCREENS = new Set(['beads', 'compare', 'missing', 'write', 'words', 'read', 'first']);
+const SCREENS = {
+  home, beads, compare, missing, write, words, read, first, done, parent,
+  count, dictNumbers, subtract, decompose, numberline, syllables, sounds, dictLetters, memory,
+};
+const ACTIVITY_SCREENS = new Set([
+  'beads', 'compare', 'missing', 'write', 'words', 'read', 'first',
+  'count', 'dictNumbers', 'subtract', 'decompose', 'numberline', 'syllables', 'sounds', 'dictLetters', 'memory',
+]);
 
 class App {
   constructor(root) {

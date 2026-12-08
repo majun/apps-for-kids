@@ -8,8 +8,9 @@ Cílové zařízení: tablet Lenovo Tab M10 Plus (3rd Gen) se stylusem, na ší�
 
 | Oblast | Činnost |
 |---|---|
-| Čísla | Sčítání s montessori korálkovými tyčkami, porovnávání `< > =` (4 úrovně), kde chybí číslo v řadě, psaní číslic 0–20 |
-| Písmena | Psaní velkých tiskacích písmen A–Z stylusem (prst jako záloha), pohyblivá abeceda (skládání slov), čtení s třídílnými kartičkami, na co slovo začíná |
+| Čísla | Sčítání a odčítání s montessori korálky, porovnávání `< > =` (4 úrovně), kde chybí číslo v řadě, domeček čísel (rozklad do 10), číselná osa, psaní číslic 0–20, *Spočítej a napiš* a diktát čísel (číslo se píše perem a tablet ho přečte) |
+| Písmena | Psaní velkých tiskacích písmen A–Z stylusem (prst jako záloha), diktát písmen (s rozpoznáním), slabiky, sluchová analýza (kde slyšíš hlásku, kolik hlásek), pohyblivá abeceda (skládání slov), čtení s třídílnými kartičkami, jakým písmenem slovo začíná, pexeso obrázek–slovo |
+| Rozpoznávání | Psané číslice a písmena rozpoznává tablet sám, bez internetu. Když přečte něco jiného, zeptá se („Napsal jsi 7?“); nikdy neoznačí odpověď za špatnou jen podle rozpoznání |
 | Konec dne | Po splnění denního cíle (výchozí 30 minut) obrazovka „Dnes hotovo“ a volitelné zamknutí do zítřka |
 | Rodič | Vstup: podržet zámek 3 sekundy a vyřešit příklad. Přehled, co dítě umí, galerie jeho písmen, nastavení a pracovní listy k tisku (A4 / PDF) |
 

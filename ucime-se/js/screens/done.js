@@ -10,6 +10,15 @@ const LABELS = {
   words: ['Skládal jsem slova', ['slovo', 'slova', 'slov']],
   read: ['Četl jsem kartičky', ['sada', 'sady', 'sad']],
   first: ['Hledal jsem první písmeno', ['úloha', 'úlohy', 'úloh']],
+  count: ['Počítal jsem obrázky', ['úloha', 'úlohy', 'úloh']],
+  dictNumbers: ['Psal jsem diktát čísel', ['číslo', 'čísla', 'čísel']],
+  subtract: ['Odčítal jsem', ['úloha', 'úlohy', 'úloh']],
+  decompose: ['Rozkládal jsem čísla', ['domeček', 'domečky', 'domečků']],
+  numberline: ['Skákal jsem po číselné ose', ['úloha', 'úlohy', 'úloh']],
+  syllables: ['Skládal jsem slabiky', ['slabika', 'slabiky', 'slabik']],
+  sounds: ['Poslouchal jsem hlásky', ['slovo', 'slova', 'slov']],
+  dictLetters: ['Psal jsem diktát písmen', ['písmeno', 'písmena', 'písmen']],
+  memory: ['Hrál jsem pexeso', ['hra', 'hry', 'her']],
 };
 
 const DAYS = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
