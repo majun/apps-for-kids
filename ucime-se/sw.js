@@ -1,6 +1,7 @@
-// Offline režim: všechny soubory aplikace se uloží do tabletu.
-// Při změně aplikace zvyšte VERSION, aby si tablet stáhl novou verzi.
-const VERSION = 'ucime-se-v1';
+// Offline režim: s internetem se vždy načte nejnovější verze z webu,
+// bez internetu se použije poslední uložená kopie v tabletu.
+const VERSION = 'ucime-se-v2';
+const TIMEOUT_MS = 4000;
 const FILES = [
   './',
   './index.html',
@@ -42,18 +43,23 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then(
-      (hit) =>
-        hit ||
-        fetch(e.request).then((res) => {
-          if (res.ok && new URL(e.request.url).origin === location.origin) {
-            const copy = res.clone();
-            caches.open(VERSION).then((c) => c.put(e.request, copy));
-          }
-          return res;
-        }),
-    ),
-  );
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(networkFirst(e.request));
 });
+
+async function networkFirst(request) {
+  const cache = await caches.open(VERSION);
+  try {
+    const res = await Promise.race([
+      fetch(request, { cache: 'no-cache' }),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), TIMEOUT_MS)),
+    ]);
+    if (res.ok) cache.put(request, res.clone());
+    return res;
+  } catch {
+    const hit = await cache.match(request, { ignoreSearch: true });
+    if (hit) return hit;
+    if (request.mode === 'navigate') return (await cache.match('./index.html')) || Response.error();
+    return Response.error();
+  }
+}

@@ -19,14 +19,16 @@ Motivy: auta, dinosauři, vesmír (mění obrázky, ne učivo). Úroveň obtíž
 
 ## Jak dostat aplikaci do tabletu
 
-Aplikace je PWA, tedy webová stránka, která se instaluje jako aplikace a pak funguje offline. Potřebuje být na adrese s HTTPS.
+Aplikace běží na **GitHub Pages**: https://majun.github.io/apps-for-kids/
 
-1. Nahrajte složku `ucime-se/` na libovolný statický hosting, například:
-   - **Netlify Drop** (app.netlify.com/drop): složku stačí přetáhnout do prohlížeče, zdarma.
-   - **GitHub Pages**: v nastavení repozitáře Pages, zdroj = tato větev, složka `/ucime-se` (u soukromého repozitáře vyžaduje placený plán GitHubu).
-   - **Cloudflare Pages**: zdarma.
-2. Na tabletu otevřete adresu v Chrome, v menu zvolte **Instalovat aplikaci** (nebo **Přidat na plochu**).
-3. Spusťte ji z plochy: poběží přes celou obrazovku a bez internetu.
+Nastavení (jednou):
+1. Repozitář přepněte na veřejný: *Settings › General › Danger Zone › Change visibility › Public*.
+2. *Settings › Pages › Build and deployment › Source*: zvolte **GitHub Actions**.
+3. *Actions › Nasadit na GitHub Pages › Run workflow* (nebo stačí jakákoli další změna ve složce `ucime-se/`).
+
+Na tabletu pak otevřete adresu v Chrome a v menu zvolte **Instalovat aplikaci**.
+
+**Aktualizace jsou automatické:** po každé změně ve složce `ucime-se/` se web sám znovu nasadí (asi do minuty). Tablet si při spuštění s internetem vždy načte nejnovější verzi. Bez internetu použije poslední uloženou.
 
 **Český hlas:** pokud aplikace mlčí nebo mluví anglicky, nainstalujte v Androidu český hlas: *Nastavení › Systém › Jazyky › Převod textu na řeč › Google › Instalovat hlasová data › Čeština*. V aplikaci ho otestujete v rodičovské části (Nastavení › Vyzkoušet hlas).
 
@@ -44,6 +46,6 @@ npm test       # testy logiky (kontrola tahů, generátory úloh, ukládání)
 - `ucime-se/js/strokes.js`: tvary písmen a číslic jako tahy a kontrola obtahování
 - `ucime-se/js/screens/`: jednotlivé obrazovky
 - `ucime-se/js/content.js`: slova, motivy, barvy korálků
-- Po změně souborů zvyšte `VERSION` v `ucime-se/sw.js`, aby si tablet stáhl novou verzi.
+- Nasazení: `.github/workflows/pages.yml` publikuje složku `ucime-se/` na GitHub Pages.
 
 Data (pokrok, nastavení, galerie) zůstávají jen v tabletu (localStorage).
