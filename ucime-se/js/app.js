@@ -1,5 +1,5 @@
 import { Store } from './store.js';
-import { speak } from './speech.js';
+import { speak, stopSpeaking } from './speech.js';
 import * as home from './screens/home.js';
 import * as beads from './screens/beads.js';
 import * as compare from './screens/compare.js';
@@ -37,14 +37,15 @@ class App {
     return this.store.settings;
   }
 
+  /** Přečte text; vrací Promise, která se splní po dočtení. */
   say(text) {
-    speak(text);
+    return speak(text);
   }
 
   /** Nastaví zadání aktuální úlohy a přečte ho. */
-  instruct(text) {
+  instruct(text, { silent = false } = {}) {
     this.instruction = text;
-    this.say(text);
+    return silent ? Promise.resolve(true) : this.say(text);
   }
 
   go(hash) {
@@ -66,7 +67,7 @@ class App {
     this.cleanup = null;
     this.screen = screen;
     this.instruction = '';
-    window.speechSynthesis?.cancel();
+    stopSpeaking();
     this.root.innerHTML = '';
     this.root.className = 'screen screen-' + screen;
     this.cleanup = SCREENS[screen].render(this.root, this, arg) || null;

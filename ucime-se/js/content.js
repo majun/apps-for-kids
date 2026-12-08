@@ -66,16 +66,17 @@ export function allWords(customText = '') {
 export const ALPHABET = [...'AÁBCČDĎEÉĚFGHIÍJKLMNŇOÓPQRŘSŠTŤUÚŮVWXYÝZŽ'];
 export const VOWELS = new Set([...'AÁEÉĚIÍOÓUÚŮYÝ']);
 
+// Jména písmen tak, jak je má vyslovit hlas tabletu.
+// Samohlásky a písmena s diakritikou se předávají jako velké písmeno: samotné „á“ by
+// hlasová syntéza přečetla jako „dlouhé á“, kdežto „A“ přečte správně jako písmeno.
 const NAMES = {
-  A: 'á', Á: 'dlouhé á', B: 'bé', C: 'cé', Č: 'čé', D: 'dé', Ď: 'ďé', E: 'é', É: 'dlouhé é', Ě: 'é s háčkem',
-  F: 'ef', G: 'gé', H: 'há', I: 'í', Í: 'dlouhé í', J: 'jé', K: 'ká', L: 'el', M: 'em', N: 'en', Ň: 'eň',
-  O: 'ó', Ó: 'dlouhé ó', P: 'pé', Q: 'kvé', R: 'er', Ř: 'eř', S: 'es', Š: 'eš', T: 'té', Ť: 'ťé',
-  U: 'ú', Ú: 'dlouhé ú', Ů: 'ú s kroužkem', V: 'vé', W: 'dvojité vé', X: 'iks', Y: 'ypsilon', Ý: 'dlouhé ypsilon',
-  Z: 'zet', Ž: 'žet',
+  B: 'bé', C: 'cé', Č: 'čé', D: 'dé', Ď: 'ďé', F: 'ef', G: 'gé', H: 'há', J: 'jé', K: 'ká', L: 'el',
+  M: 'em', N: 'en', Ň: 'eň', P: 'pé', Q: 'kvé', R: 'er', Ř: 'eř', S: 'es', Š: 'eš', T: 'té', Ť: 'ťé',
+  V: 'vé', W: 'dvojité vé', X: 'iks', Y: 'ypsilon', Ý: 'dlouhé ypsilon', Z: 'zet', Ž: 'žet',
 };
 
 export function letterName(ch) {
-  return NAMES[ch] ?? ch;
+  return NAMES[ch] ?? ch.toUpperCase();
 }
 
 /** Montessori barvy tyček 1–10. */

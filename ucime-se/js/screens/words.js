@@ -31,6 +31,7 @@ export function render(root, app) {
   let slots;
   let box;
   let firstTry = true;
+  let checking = false;
 
   function next() {
     if (!queue.length) queue = wordPool(s, app.store.data.levels.words);
@@ -67,14 +68,19 @@ export function render(root, app) {
 
     root.querySelector('#pic').addEventListener('click', () => app.say(word.w.toLowerCase()));
     root.querySelectorAll('[data-letter]').forEach((b) =>
-      b.addEventListener('click', () => {
+      b.addEventListener('click', async () => {
         const c = b.dataset.letter;
-        app.say(letterName(c));
         const i = slots.indexOf(null);
-        if (i === -1) return;
+        if (i === -1 || checking) return;
         slots[i] = c;
         draw();
-        if (!slots.includes(null)) check();
+        const said = app.say(letterName(c));
+        if (!slots.includes(null)) {
+          checking = true;
+          await said; // nechat dořeknout poslední písmeno
+          checking = false;
+          if (root.isConnected && !slots.includes(null)) check();
+        }
       }),
     );
     root.querySelectorAll('[data-slot]').forEach((b) =>
@@ -97,7 +103,7 @@ export function render(root, app) {
     if (made === word.w) {
       app.store.record('words', word.w, firstTry);
       app.store.result('words', firstTry, 3, 4);
-      await celebrate(app, `${word.w.toLowerCase()}! Výborně!`, 1600);
+      await celebrate(app, `${word.w}! Výborně!`, 1600, `${word.w.toLowerCase()}! Výborně!`);
       if (app.taskCompleted('words')) return;
       index = (index + 1) % PER_SET;
       next();

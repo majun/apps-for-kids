@@ -43,19 +43,20 @@ export function shuffle(arr) {
 
 export const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
-/** Krátká oslava přes celou obrazovku. */
-export function celebrate(app, text = pick(PRAISE), ms = 1300) {
-  app.say(text);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Oslava přes celou obrazovku. Skončí, až hlas dočte (nejméně `ms`, nejvýš 12 s).
+ * `speech` = co má zaznít, pokud se liší od zobrazeného textu (např. jména písmen).
+ */
+export async function celebrate(app, text = pick(PRAISE), ms = 1300, speech = text) {
   const el = document.createElement('div');
   el.className = 'celebrate';
   el.innerHTML = `<div class="celebrate-badge">${ICON.check}</div><div class="celebrate-text">${esc(text)}</div>`;
   document.body.appendChild(el);
-  return new Promise((res) =>
-    setTimeout(() => {
-      el.remove();
-      res();
-    }, ms),
-  );
+  await Promise.race([Promise.all([app.say(speech), sleep(ms)]), sleep(12000)]);
+  await sleep(250);
+  el.remove();
 }
 
 /** Jemné zatřesení prvkem (místo červeného křížku). */

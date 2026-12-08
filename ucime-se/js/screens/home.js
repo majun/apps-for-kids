@@ -62,14 +62,16 @@ export function render(root, app) {
       .join('')}
   </footer>`;
 
-  app.instruct(locked ? `${hello} Dnes máš hotovo. Zítra zase!` : `${hello} Co dnes zkusíš? Vyber si, co tě baví.`);
+  // Pozdrav nahlas jen při prvním otevření; při návratu domů se nečte znovu (přehraje ho tlačítko reproduktoru).
+  app.instruct(locked ? `${hello} Dnes máš hotovo. Zítra zase!` : `${hello} Co dnes zkusíš? Vyber si, co tě baví.`, { silent: app.greeted });
+  app.greeted = true;
 
   root.querySelectorAll('[data-theme]').forEach((b) =>
     b.addEventListener('click', () => {
       s.theme = b.dataset.theme;
       app.store.save();
-      app.say(THEMES[s.theme].name);
       app.route();
+      app.say(THEMES[s.theme].name);
     }),
   );
 

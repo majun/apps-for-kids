@@ -1,13 +1,18 @@
 // Čtení nahlas přes hlasovou syntézu tabletu (Android: Google převod textu na řeč, čeština).
+// Text se dělí na věty (a na místa označená „|“), mezi nimi je pauza.
+// speak() vrací Promise, která se splní, až je dočteno (true) nebo přerušeno (false).
+
+export const PAUSE_MS = 550;
 
 let voice = null;
+let token = 0;
 const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
 
 function pickVoice() {
   if (!synth) return;
   const voices = synth.getVoices();
   voice =
-    voices.find((v) => v.lang?.toLowerCase() === 'cs-cz' && v.localService) ||
+    voices.find((v) => v.lang?.toLowerCase().replace('_', '-') === 'cs-cz' && v.localService) ||
     voices.find((v) => v.lang?.toLowerCase().startsWith('cs')) ||
     null;
 }
@@ -17,15 +22,52 @@ if (synth) {
   synth.addEventListener?.('voiceschanged', pickVoice);
 }
 
-export function speak(text, { rate = 0.9, pitch = 1.05 } = {}) {
-  if (!synth || !text) return;
+/** Rozdělí text na části: za . ! ? : a na značce |. Čárky nechává (krátká pauza dělá hlas sám). */
+export function splitSentences(text) {
+  return String(text)
+    .split(/\s*\|\s*|(?<=[.!?:])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+export function speak(text, { rate = 0.85, pitch = 1.05 } = {}) {
+  const my = ++token;
+  if (!synth || !text) return Promise.resolve(true);
   synth.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'cs-CZ';
-  if (voice) u.voice = voice;
-  u.rate = rate;
-  u.pitch = pitch;
-  synth.speak(u);
+  const parts = splitSentences(text);
+  return new Promise((resolve) => {
+    let i = 0;
+    const next = () => {
+      if (my !== token) return resolve(false);
+      if (i >= parts.length) return resolve(true);
+      const part = parts[i++];
+      const u = new SpeechSynthesisUtterance(part);
+      u.lang = 'cs-CZ';
+      if (voice) u.voice = voice;
+      u.rate = rate;
+      u.pitch = pitch;
+      let finished = false;
+      // Pojistka: některé prohlížeče občas nepošlou onend.
+      const guard = setTimeout(() => done(), 2500 + part.length * 140);
+      function done() {
+        if (finished) return;
+        finished = true;
+        clearTimeout(guard);
+        setTimeout(next, i < parts.length ? PAUSE_MS : 0);
+      }
+      u.onend = done;
+      u.onerror = done;
+      synth.speak(u);
+    };
+    // Chrome na Androidu občas zahodí řeč spuštěnou hned po cancel().
+    setTimeout(next, 80);
+  });
+}
+
+/** Zastaví čtení. */
+export function stopSpeaking() {
+  token++;
+  synth?.cancel();
 }
 
 export function hasCzechVoice() {

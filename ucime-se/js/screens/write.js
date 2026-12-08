@@ -15,6 +15,7 @@ export function render(root, app, mode = 'letters') {
     : [...new Set([...(s.letterOrder || '').toUpperCase()].filter((c) => /[A-Z]/.test(c)))];
 
   const suggest = (except) => chars.find((c) => c !== except && app.store.mastery(kind, c) < 2) ?? chars.find((c) => c !== except) ?? chars[0];
+  const spokenChar = (t) => (isNumbers ? t : letterName(t));
   const spoken = (t) => (isNumbers ? `číslo ${t}` : `písmeno ${letterName(t)}`);
 
   let target = suggest();
@@ -30,6 +31,7 @@ export function render(root, app, mode = 'letters') {
   let misses = 0;
   let lastHint = 0;
   let anim = 0;
+  let playId = 0;
   let tf = { s: 1, ox: 0, oy: 0, w: 0, h: 0 };
   let guide;
   let ink;
@@ -275,7 +277,8 @@ export function render(root, app, mode = 'letters') {
   // Krok 1: animace, jak se znak píše.
   function play() {
     cancelAnimationFrame(anim);
-    app.instruct(`Dívej se, jak se píše ${spoken(target)}.`);
+    const myPlay = ++playId;
+    const intro = app.instruct(`Dívej se, jak se píše ${spoken(target)}.`);
     const strokes = L.strokes.map((st) => resample(st, 1));
     let si = 0;
     let pi = 0;
@@ -309,15 +312,16 @@ export function render(root, app, mode = 'letters') {
           pi = 0;
           t0 = now + 350;
         } else {
-          setTimeout(() => {
-            if (!root.isConnected || step !== 1) return;
+          // Krok 2 začne, až hlas dořekne úvod a animace chvíli postojí.
+          Promise.all([intro, new Promise((r) => setTimeout(r, 900))]).then(() => {
+            if (!root.isConnected || step !== 1 || myPlay !== playId) return;
             step = 2;
             strokeIdx = 0;
             completed = [];
             updateUI();
             drawInk();
-            app.instruct(`Teď ty. Obtahuj ${spoken(target)}. Začni u zelené tečky.`);
-          }, 900);
+            app.instruct(`Teď ty. Obtahuj ${spoken(target)}. | Začni u zelené tečky.`);
+          });
           return;
         }
       }
@@ -411,20 +415,21 @@ export function render(root, app, mode = 'letters') {
     if (strokeIdx < L.strokes.length) return;
 
     if (step < 4) {
-      await celebrate(app, step === 2 ? 'Dobře! Teď podle teček.' : 'Super! A teď sám.', 1100);
+      await celebrate(app, step === 2 ? 'Dobře!' : 'Super!', 1000);
       if (!root.isConnected) return;
       step += 1;
       strokeIdx = 0;
       completed = [];
       updateUI();
       drawInk();
-      app.instruct(step === 3 ? 'Napiš to podle teček. Začni u zelené tečky.' : `A teď sám. Napiš ${spoken(target)} na řádek.`);
+      app.instruct(step === 3 ? 'Teď podle teček. | Začni u zelené tečky.' : `A teď sám. Napiš ${spoken(target)} na řádek.`);
       return;
     }
 
     app.store.addDrawing(target, thumbnail());
     app.store.record(kind, target, misses <= 2);
-    await celebrate(app, `Výborně! ${isNumbers ? 'Číslo' : 'Písmeno'} ${target} je hotové.`, 1600);
+    const what = isNumbers ? 'Číslo' : 'Písmeno';
+    await celebrate(app, `Výborně! ${what} ${target} je hotové.`, 1600, `Výborně! ${what} ${spokenChar(target)} je hotové.`);
     if (!root.isConnected) return;
     if (app.taskCompleted(isNumbers ? 'writeNumbers' : 'writeLetters')) return;
     target = suggest(target);

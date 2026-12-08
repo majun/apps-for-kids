@@ -142,3 +142,22 @@ test('store: mastery, adaptive level and persistence', () => {
   assert.equal(again.settings.goalMin, 1);
   assert.equal(again.settings.enabled.beads, true); // výchozí hodnoty se doplní
 });
+
+import { splitSentences } from '../ucime-se/js/speech.js';
+import { letterName, ALPHABET } from '../ucime-se/js/content.js';
+
+test('speech is split into sentences with pauses (also after a colon and at |)', () => {
+  assert.deepEqual(splitSentences('To je el. Poslouchej pozorně: lev.'), ['To je el.', 'Poslouchej pozorně:', 'lev.']);
+  assert.deepEqual(splitSentences('Teď ty. | Začni u zelené tečky.'), ['Teď ty.', 'Začni u zelené tečky.']);
+  assert.deepEqual(splitSentences('4, 5, 6.'), ['4, 5, 6.']);
+});
+
+test('no letter name is a lone lowercase vowel (TTS would read "á" as "dlouhé á")', () => {
+  for (const c of ALPHABET) {
+    const n = letterName(c);
+    assert.ok(n.length > 0);
+    assert.ok(!/^[aáeéěiíoóuúůyý]$/.test(n), `${c} -> ${n}`);
+  }
+  assert.equal(letterName('A'), 'A');
+  assert.equal(letterName('B'), 'bé');
+});

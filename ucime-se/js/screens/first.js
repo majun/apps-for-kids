@@ -38,7 +38,7 @@ export function render(root, app) {
   async function choose(c, btn) {
     if (c === word.w[0]) {
       app.store.record('letters', c, firstTry);
-      await celebrate(app, `Ano! ${word.w.toLowerCase()} začíná na ${letterName(c)}.`, 1800);
+      await celebrate(app, `Ano! ${word.w} začíná na ${c}.`, 1800, `Ano! ${word.w.toLowerCase()} začíná na ${letterName(c)}.`);
       if (app.taskCompleted('first')) return;
       index = (index + 1) % PER_SET;
       next();
