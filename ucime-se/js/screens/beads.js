@@ -32,6 +32,7 @@ function countRow(sum) {
 
 export function render(root, app) {
   const s = app.settings;
+  const alive = app.alive();
   let index = 0;
   let task;
   let answer = null;
@@ -44,7 +45,7 @@ export function render(root, app) {
     firstTry = true;
     counting = false;
     draw();
-    app.instruct(`Kolik je ${task.a} a ${task.b}? Spočítej korálky a ťukni na číslo.`);
+    app.instruct(`Kolik je ${task.a} plus ${task.b}? Spočítej korálky a ťukni na číslo.`);
   }
 
   function draw() {
@@ -62,7 +63,7 @@ export function render(root, app) {
             <strong>Odpověď</strong>
             <div class="num-grid">${tilesHtml}</div>
           </section>
-          <button class="btn" id="count">${counting ? 'Schovat počítání' : 'Zkontroluj korálky'}</button>
+          <button class="btn" id="count">${counting ? 'Schovat počítání' : 'Spočítej korálky'}</button>
           <button class="btn btn-main" id="ok" ${answer === null ? 'disabled' : ''}>Hotovo</button>
         </aside>
       </main>`;
@@ -89,14 +90,16 @@ export function render(root, app) {
 
   async function check() {
     if (answer === task.sum) {
-      app.store.record('numbers', String(task.sum), firstTry);
+      app.store.record('seenNumbers', String(task.sum), firstTry);
       app.store.result('beads', firstTry, 2);
-      await celebrate(app, `${task.a} a ${task.b} je ${task.sum}. Výborně!`, 1800);
+      await celebrate(app, `${task.a} + ${task.b} = ${task.sum}. Výborně!`, 1800, `${task.a} plus ${task.b} je ${task.sum}. Výborně!`);
+      if (!alive()) return;
       if (app.taskCompleted('beads')) return;
       index += 1;
       if (index >= PER_SET) {
         index = 0;
         await celebrate(app, 'Celá sada je hotová!', 1500);
+        if (!alive()) return;
       }
       next();
     } else {

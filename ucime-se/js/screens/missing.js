@@ -17,6 +17,7 @@ export function makeTask(max) {
 
 export function render(root, app) {
   const s = app.settings;
+  const alive = app.alive();
   let index = 0;
   let task;
   let firstTry = true;
@@ -47,8 +48,9 @@ export function render(root, app) {
     if (n === task.answer) {
       root.querySelector('#hole').textContent = n;
       root.querySelector('#hole').classList.add('filled');
-      app.store.record('numbers', String(n), firstTry);
+      app.store.record('seenNumbers', String(n), firstTry);
       await celebrate(app, `${task.row.join(', ')}. Výborně!`, 2200);
+      if (!alive()) return;
       if (app.taskCompleted('missing')) return;
       index = (index + 1) % PER_SET;
       next();

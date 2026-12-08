@@ -12,7 +12,7 @@ const LETTERS = [
   { id: 'writeLetters', href: '#write/letters', title: 'Psaní písmen', art: '<span class="art-glyph">M</span>' },
   { id: 'words', href: '#words', title: 'Skládám slova', art: '<span class="art-row"><b class="v">A</b><b class="c">U</b><b class="c">T</b><b class="v">O</b></span>' },
   { id: 'read', href: '#read', title: 'Čtu a přiřazuji', art: '<span class="art-row">🚀 ↔ RAKETA</span>' },
-  { id: 'first', href: '#first', title: 'Na co to začíná?', art: '<span class="art-row">🦁 → L ?</span>' },
+  { id: 'first', href: '#first', title: 'První písmeno', art: '<span class="art-row">🦁 → L ?</span>' },
 ];
 
 function tiles(list, enabled, locked) {

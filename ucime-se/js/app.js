@@ -37,6 +37,11 @@ class App {
     return this.store.settings;
   }
 
+  /** Vrátí tvar podle toho, zda je dítě kluk, nebo holka (nastavení rodiče). */
+  g(male, female) {
+    return this.settings.gender === 'f' ? female : male;
+  }
+
   /** Přečte text; vrací Promise, která se splní po dočtení. */
   say(text) {
     return speak(text);
@@ -46,6 +51,12 @@ class App {
   instruct(text, { silent = false } = {}) {
     this.instruction = text;
     return silent ? Promise.resolve(true) : this.say(text);
+  }
+
+  /** Vrací funkci, která říká, zda je obrazovka vykreslená teď pořád ta aktuální (po await / časovači). */
+  alive() {
+    const t = this.token;
+    return () => this.token === t;
   }
 
   go(hash) {
@@ -67,6 +78,7 @@ class App {
     this.cleanup = null;
     this.screen = screen;
     this.instruction = '';
+    this.token = {};
     stopSpeaking();
     this.root.innerHTML = '';
     this.root.className = 'screen screen-' + screen;

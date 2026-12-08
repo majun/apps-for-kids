@@ -1,5 +1,5 @@
 import { THEMES, DEFAULT_LETTER_ORDER } from '../content.js';
-import { header, rand, esc } from '../ui.js';
+import { header, rand, esc, plural } from '../ui.js';
 import { hasCzechVoice, speechSupported } from '../speech.js';
 import { ACTIVITIES, dayKey } from '../store.js';
 import { worksheetHtml } from './worksheet.js';
@@ -75,15 +75,15 @@ function overview(body, app) {
   body.innerHTML = `
     <div class="parent-grid">
       <section class="panel">
-        <h2>Písmena</h2>
+        <h2>Psaní písmen</h2>
         <div class="legend"><span class="m-cell m2"></span>umí <span class="m-cell m1"></span>procvičuje <span class="m-cell m0"></span>zatím ne</div>
         <div class="m-grid">${letters.map((k) => cell('letters', k)).join('')}</div>
-        <h2>Čísla</h2>
+        <h2>Psaní čísel</h2>
         <div class="m-grid">${nums.map((k) => cell('numbers', k)).join('')}</div>
       </section>
       <section class="panel">
         <h2>Tento týden</h2>
-        <p><strong>${daysActive}</strong> dny, celkem <strong>${weekMin} min</strong>. Dnes ${Math.round(st.today().seconds / 60)} min.</p>
+        <p><strong>${daysActive}</strong> ${plural(daysActive, ['den', 'dny', 'dní'])}, celkem <strong>${weekMin} min</strong>. Dnes ${Math.round(st.today().seconds / 60)} min.</p>
         <p>Úrovně: korálky ${st.data.levels.beads}/2, porovnávání ${st.data.levels.compare}/4, slova ${st.data.levels.words}/3, čtení ${st.data.levels.read}/3</p>
         <p>${trouble.length ? 'Častější chyby: <strong>' + trouble.map(esc).join(', ') + '</strong>' : 'Zatím žádné opakované chyby.'}</p>
         <h2>Galerie psaní</h2>
@@ -100,6 +100,9 @@ function settings(body, app, redraw) {
       <section class="panel form">
         <h2>Základ</h2>
         <label>Jméno dítěte <input name="name" value="${esc(s.name)}" maxlength="20"></label>
+        <label>Oslovovat jako
+          <select name="gender"><option value="m" ${s.gender !== 'f' ? 'selected' : ''}>kluka (napsal jsem, sám)</option><option value="f" ${s.gender === 'f' ? 'selected' : ''}>holku (napsala jsem, sama)</option></select>
+        </label>
         <label>Denní cíl
           <select name="goalMin">${[10, 15, 20, 30, 45].map((m) => `<option value="${m}" ${s.goalMin === m ? 'selected' : ''}>${m} minut</option>`).join('')}</select>
         </label>
@@ -145,6 +148,7 @@ function settings(body, app, redraw) {
     e.preventDefault();
     const d = new FormData(f);
     s.name = String(d.get('name') || '').trim();
+    s.gender = d.get('gender') === 'f' ? 'f' : 'm';
     s.goalMin = Number(d.get('goalMin'));
     s.lockAfterGoal = d.get('lockAfterGoal') === 'on';
     s.maxNumber = Number(d.get('maxNumber'));
@@ -167,7 +171,7 @@ function settings(body, app, redraw) {
   body.querySelector('#reset').addEventListener('click', () => {
     if (!confirm('Opravdu smazat veškerý pokrok, galerii a historii? Nastavení zůstane.')) return;
     const d = app.store.data;
-    d.progress = { letters: {}, numbers: {}, words: {} };
+    d.progress = { letters: {}, numbers: {}, words: {}, seenLetters: {}, seenNumbers: {} };
     d.levels = { beads: 1, compare: 1, words: 1, read: 1 };
     d.streaks = {};
     d.days = {};
@@ -212,6 +216,9 @@ function sheet(body, app) {
       sums: d.get('sums') === 'on',
       compare: d.get('compare') === 'on',
       maxNumber: s.maxNumber,
+      // příklady podle úrovně, na které dítě v aplikaci je
+      sumMax: st.data.levels.beads === 1 ? Math.min(10, s.maxNumber) : s.maxNumber,
+      compareMax: st.data.levels.compare <= 2 ? Math.min(10, s.maxNumber) : s.maxNumber,
       theme: s.theme,
       customWords: s.customWords,
     };

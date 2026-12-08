@@ -1,5 +1,5 @@
 import { allWords, wordLevel, ALPHABET, VOWELS, letterName } from '../content.js';
-import { header, dots, shuffle, celebrate, wiggle } from '../ui.js';
+import { header, dots, shuffle, celebrate, wiggle, learnedLetters } from '../ui.js';
 
 const PER_SET = 6;
 
@@ -13,9 +13,10 @@ export function wordPool(settings, level) {
   return [...themed, ...rest];
 }
 
-export function letterBox(word, extra = 8) {
+export function letterBox(word, extra = 8, known = ALPHABET) {
   const letters = new Set([...word]);
-  const others = shuffle(ALPHABET.filter((c) => !letters.has(c) && /[A-Z]/.test(c)));
+  // rozptylová písmena jen z těch, která dítě už probírá
+  const others = shuffle(known.filter((c) => !letters.has(c) && /[A-Z]/.test(c)));
   for (const c of others) {
     if (letters.size >= new Set([...word]).size + extra) break;
     letters.add(c);
@@ -25,6 +26,7 @@ export function letterBox(word, extra = 8) {
 
 export function render(root, app) {
   const s = app.settings;
+  const alive = app.alive();
   let index = 0;
   let queue = [];
   let word;
@@ -37,7 +39,7 @@ export function render(root, app) {
     if (!queue.length) queue = wordPool(s, app.store.data.levels.words);
     word = queue.shift();
     slots = Array([...word.w].length).fill(null);
-    box = letterBox(word.w);
+    box = letterBox(word.w, 8, learnedLetters(s));
     firstTry = true;
     draw();
     app.instruct(`Co je na obrázku? ${word.w.toLowerCase()}. Slož to slovo z písmen.`);
@@ -79,7 +81,7 @@ export function render(root, app) {
           checking = true;
           await said; // nechat dořeknout poslední písmeno
           checking = false;
-          if (root.isConnected && !slots.includes(null)) check();
+          if (alive() && !slots.includes(null)) check();
         }
       }),
     );
@@ -104,13 +106,14 @@ export function render(root, app) {
       app.store.record('words', word.w, firstTry);
       app.store.result('words', firstTry, 3, 4);
       await celebrate(app, `${word.w}! Výborně!`, 1600, `${word.w.toLowerCase()}! Výborně!`);
+      if (!alive()) return;
       if (app.taskCompleted('words')) return;
       index = (index + 1) % PER_SET;
       next();
     } else {
       firstTry = false;
       wiggle(root.querySelector('#slots'));
-      setTimeout(() => app.say(`Tady je napsáno: ${made.toLowerCase()}. Poslouchej: ${word.w.toLowerCase()}. Co změníš?`), 300);
+      setTimeout(() => alive() && app.say(`Tady je napsáno: ${made.toLowerCase()}. Poslouchej: ${word.w.toLowerCase()}. | Ťukni na písmeno, které chceš vrátit, a zkus to znovu.`), 300);
     }
   }
 

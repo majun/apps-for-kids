@@ -161,3 +161,21 @@ test('no letter name is a lone lowercase vowel (TTS would read "á" as "dlouhé 
   assert.equal(letterName('A'), 'A');
   assert.equal(letterName('B'), 'bé');
 });
+
+test('fast but continuous tracing still works with the small forward window', () => {
+  for (const c of ALL) {
+    for (const st of glyph(c).strokes) {
+      // body po ~6 jednotkách (rychlý tah)
+      const t = new StrokeTracker(st, { tol: 13 });
+      assert.equal(trace(t, resample(st, 6).filter((_, i, a) => i % 3 === 0 || i === a.length - 1)), 'done', c);
+    }
+  }
+});
+
+test('all app modules load (catches syntax errors)', async () => {
+  const { readdirSync } = await import('node:fs');
+  for (const f of readdirSync(new URL('../ucime-se/js/screens/', import.meta.url))) {
+    await import(`../ucime-se/js/screens/${f}`);
+  }
+  await import('../ucime-se/js/ui.js');
+});

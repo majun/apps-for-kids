@@ -13,7 +13,7 @@ export function makeTask(level, max) {
   const x = rand(1, Math.min(9, max - 1));
   const y = rand(1, Math.min(9, max - x));
   const c = Math.random() < 0.25 ? x + y : rand(Math.max(0, x + y - 3), Math.min(max, x + y + 3));
-  return { level, left: `${x} + ${y}`, right: c, l: x + y, r: c };
+  return { level, left: `${x} + ${y}`, right: c, l: x + y, r: c, parts: [x, y] };
 }
 
 export const correctSign = (l, r) => (l > r ? '>' : l < r ? '<' : '=');
@@ -35,6 +35,7 @@ function beadBar(n) {
 
 export function render(root, app) {
   const s = app.settings;
+  const alive = app.alive();
   let index = 0;
   let task;
   let emoji;
@@ -49,22 +50,23 @@ export function render(root, app) {
     showCheck = false;
     firstTry = true;
     draw();
-    app.instruct(task.level <= 2 ? 'Kde je víc? Vlož správnou značku doprostřed.' : 'Které číslo je větší? Vlož správnou značku doprostřed.');
+    app.instruct(task.level <= 2 ? 'Kde je víc, nebo je to stejně? | Vlož správnou značku doprostřed.' : 'Porovnej. Co je víc, nebo je to stejně? | Vlož správnou značku doprostřed.');
   }
 
-  function side(val, n, other) {
+  function side(val, n, other, parts) {
     const pictures = task.level <= 2 ? group(n, emoji, showCheck, other) : '';
     const number = task.level >= 2 ? `<span class="cmp-num">${val}</span>` : '';
-    const bars = task.level >= 3 && showCheck ? `<div class="cmp-bars">${beadBar(n)}</div>` : '';
+    // u příkladu (úroveň 4) dvě tyčky zvlášť, ať kontrola neprozradí výsledek sčítání
+    const bars = task.level >= 3 && showCheck ? `<div class="cmp-bars">${(parts || [n]).map(beadBar).join('')}</div>` : '';
     return `<section class="panel cmp-side">${pictures}${bars}${number}</section>`;
   }
 
   function draw() {
     root.innerHTML = `
-      ${header(task.level <= 2 ? 'Kde je víc?' : 'Co je víc?', dots(PER_SET, index))}
+      ${header('Porovnej: víc, méně, nebo stejně?', dots(PER_SET, index))}
       <main class="cmp-layout">
         <div class="cmp-board">
-          ${side(task.left, task.l, task.r)}
+          ${side(task.left, task.l, task.r, task.parts)}
           <div class="cmp-slot" id="slot">${placed ?? ''}</div>
           ${side(task.right, task.r, task.l)}
         </div>
@@ -84,7 +86,7 @@ export function render(root, app) {
     root.querySelector('#check').addEventListener('click', () => {
       showCheck = !showCheck;
       draw();
-      if (showCheck) app.say(task.level <= 2 ? 'Komu zbyde obrázek bez kamaráda, ten má víc.' : 'Delší tyčka je větší číslo.');
+      if (showCheck) app.say(task.level <= 2 ? 'Kde zbude obrázek bez kamaráda, tam je víc.' : 'Delší tyčka je větší číslo.');
     });
   }
 
@@ -93,9 +95,9 @@ export function render(root, app) {
     const good = correctSign(task.l, task.r);
     if (sign === good) {
       draw();
-      app.store.record('numbers', String(task.r), firstTry);
       app.store.result('compare', firstTry, 4);
       await celebrate(app, `${task.left} ${SIGN_WORD[sign]} ${task.right}.`, 1800);
+      if (!alive()) return;
       if (app.taskCompleted('compare')) return;
       index = (index + 1) % PER_SET;
       next();
@@ -105,7 +107,7 @@ export function render(root, app) {
       showCheck = true;
       draw();
       wiggle(root.querySelector('#slot'));
-      app.say(task.level <= 2 ? 'Hmm. Podívej se na dvojice a zkus to znovu.' : 'Hmm. Porovnej tyčky a zkus to znovu.');
+      app.say(task.level <= 2 ? 'Ještě ne. Podívej se na dvojice. | Značka je hladový krokodýl: pusu otvírá tam, kde je víc. | Zkus to znovu.' : 'Ještě ne. Porovnej tyčky. | Značka je hladový krokodýl: pusu otvírá tam, kde je víc. | Zkus to znovu.');
     }
   }
 

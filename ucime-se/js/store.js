@@ -9,6 +9,7 @@ export function defaults() {
   return {
     settings: {
       name: '',
+      gender: 'm',
       goalMin: 30,
       lockAfterGoal: true,
       maxNumber: 20,
@@ -17,7 +18,8 @@ export function defaults() {
       customWords: '',
       enabled: Object.fromEntries(ACTIVITIES.map((a) => [a, true])),
     },
-    progress: { letters: {}, numbers: {}, words: {} },
+    // letters/numbers = psaní; seenLetters/seenNumbers = poznávání (výběr, počítání)
+    progress: { letters: {}, numbers: {}, words: {}, seenLetters: {}, seenNumbers: {} },
     levels: { beads: 1, compare: 1, words: 1, read: 1 },
     streaks: {},
     days: {},

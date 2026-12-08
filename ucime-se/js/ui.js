@@ -41,6 +41,16 @@ export function shuffle(arr) {
   return a;
 }
 
+/** České tvary pro 1 / 2–4 / 5 a více, např. plural(n, ['den', 'dny', 'dní']). */
+export function plural(n, [one, few, many]) {
+  return n === 1 ? one : n >= 2 && n <= 4 ? few : many;
+}
+
+/** Písmena, která dítě už probírá: prvních 12 podle pořadí ze školy (rodič ho nastaví). */
+export function learnedLetters(settings, count = 12) {
+  return [...(settings.letterOrder || '')].filter((c) => /[A-Z]/.test(c)).slice(0, count);
+}
+
 export const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

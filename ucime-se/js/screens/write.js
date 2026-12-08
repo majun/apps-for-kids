@@ -3,22 +3,29 @@ import { letterName, THEMES } from '../content.js';
 import { header, ICON, celebrate, wiggle, esc } from '../ui.js';
 import { dayKey } from '../store.js';
 
-const STEPS = ['Dívám se', 'Obtahuji', 'Podle teček', 'Sám na řádek'];
 const ACCENT = '#f59e0b';
 
 export function render(root, app, mode = 'letters') {
   const s = app.settings;
+  const alive = app.alive();
+  const STEPS = ['Dívám se', 'Obtahuji', 'Podle teček', app.g('Sám na řádek', 'Sama na řádek')];
   const isNumbers = mode === 'numbers';
   const kind = isNumbers ? 'numbers' : 'letters';
   const chars = isNumbers
     ? Array.from({ length: s.maxNumber + 1 }, (_, i) => String(i))
     : [...new Set([...(s.letterOrder || '').toUpperCase()].filter((c) => /[A-Z]/.test(c)))];
 
-  const suggest = (except) => chars.find((c) => c !== except && app.store.mastery(kind, c) < 2) ?? chars.find((c) => c !== except) ?? chars[0];
+  // Doporučený znak: střídá první čtyři ještě nezvládnuté (ne jen dva), po řadě podle školy.
+  const suggest = (current) => {
+    const open = chars.filter((c) => app.store.mastery(kind, c) < 2).slice(0, 4);
+    const pool = open.length ? open : chars;
+    const i = pool.indexOf(current);
+    return pool[(i + 1) % pool.length];
+  };
   const spokenChar = (t) => (isNumbers ? t : letterName(t));
   const spoken = (t) => (isNumbers ? `číslo ${t}` : `písmeno ${letterName(t)}`);
 
-  let target = suggest();
+  let target = suggest(null);
   let L;
   let step = 1;
   let strokeIdx = 0;
@@ -27,7 +34,7 @@ export function render(root, app, mode = 'letters') {
   let tracker = null;
   let activePointer = null;
   let lastPen = -1e9;
-  let tool = 'pen';
+  let tool = null;
   let misses = 0;
   let lastHint = 0;
   let anim = 0;
@@ -148,7 +155,8 @@ export function render(root, app, mode = 'letters') {
   }
 
   function tolFor(pointerType) {
-    return (pointerType === 'pen' ? 9 : 13) + (step === 4 ? 5 : 0);
+    // krok 4 (bez předlohy) je výrazně tolerantnější: tvar a směr, ne přesná poloha
+    return (pointerType === 'pen' ? 9 : 13) + (step === 4 ? 10 : 0);
   }
 
   function drawGuide() {
@@ -261,9 +269,9 @@ export function render(root, app, mode = 'letters') {
     stepsEl.innerHTML =
       '<strong>Čtyři kroky</strong>' +
       STEPS.map((t, i) => `<div class="step ${i + 1 < step ? 'done' : i + 1 === step ? 'now' : ''}"><span>${i + 1}</span>${t}</div>`).join('') +
-      '<p class="small">Jako smirkové písmeno: nejdřív tvar ukázat, pak obtáhnout, nakonec napsat sám.</p>';
+      `<p class="small">Jako smirkové písmeno: nejdřív tvar ukázat, pak obtáhnout, nakonec napsat ${app.g('sám', 'sama')}.</p>`;
     root.querySelector('#stepLabel').textContent = `Krok ${step} ze 4`;
-    root.querySelector('#tool').innerHTML = `Píšu: <strong>${tool === 'pen' ? 'perem' : 'prstem'}</strong>`;
+    root.querySelector('#tool').innerHTML = `${tool ? `Píšu: <strong>${tool === 'pen' ? 'perem' : 'prstem'}</strong>` : ''}`;
     const today = dayKey();
     root.querySelector('#thumbs').innerHTML =
       app.store.data.gallery
@@ -287,7 +295,7 @@ export function render(root, app, mode = 'letters') {
     drawGuide();
     ictx.clearRect(0, 0, tf.w, tf.h);
     const frame = (now) => {
-      if (!root.isConnected) return;
+      if (!alive()) return;
       ictx.clearRect(0, 0, tf.w, tf.h);
       ictx.lineCap = 'round';
       ictx.lineJoin = 'round';
@@ -314,7 +322,7 @@ export function render(root, app, mode = 'letters') {
         } else {
           // Krok 2 začne, až hlas dořekne úvod a animace chvíli postojí.
           Promise.all([intro, new Promise((r) => setTimeout(r, 900))]).then(() => {
-            if (!root.isConnected || step !== 1 || myPlay !== playId) return;
+            if (!alive() || step !== 1 || myPlay !== playId) return;
             step = 2;
             strokeIdx = 0;
             completed = [];
@@ -345,7 +353,7 @@ export function render(root, app, mode = 'letters') {
     e.preventDefault();
     if (tool !== e.pointerType && (e.pointerType === 'pen' || e.pointerType === 'touch')) {
       tool = e.pointerType;
-      root.querySelector('#tool').innerHTML = `Píšu: <strong>${tool === 'pen' ? 'perem' : 'prstem'}</strong>`;
+      root.querySelector('#tool').innerHTML = `${tool ? `Píšu: <strong>${tool === 'pen' ? 'perem' : 'prstem'}</strong>` : ''}`;
     }
     const [ux, uy] = toUnits(e);
     tracker = new StrokeTracker(L.strokes[strokeIdx], { tol: tolFor(e.pointerType) });
@@ -402,7 +410,7 @@ export function render(root, app, mode = 'letters') {
     wiggle(root.querySelector('#board'));
     if (why === 'short') hint('Dotáhni čáru až do konce.');
     else if (step === 2) hint('Drž se v šedé cestě. Zkus to znovu.');
-    else if (step === 3) hint('Jeď po tečkách. Zkus to znovu.');
+    else if (step === 3) hint('Veď čáru po tečkách. Zkus to znovu.');
     else hint('Skoro. Zkus to znovu od zelené tečky.');
   }
 
@@ -416,13 +424,13 @@ export function render(root, app, mode = 'letters') {
 
     if (step < 4) {
       await celebrate(app, step === 2 ? 'Dobře!' : 'Super!', 1000);
-      if (!root.isConnected) return;
+      if (!alive()) return;
       step += 1;
       strokeIdx = 0;
       completed = [];
       updateUI();
       drawInk();
-      app.instruct(step === 3 ? 'Teď podle teček. | Začni u zelené tečky.' : `A teď sám. Napiš ${spoken(target)} na řádek.`);
+      app.instruct(step === 3 ? 'Teď podle teček. | Začni u zelené tečky.' : `A teď ${app.g('sám', 'sama')}. Napiš ${spoken(target)} na řádek.`);
       return;
     }
 
@@ -430,7 +438,7 @@ export function render(root, app, mode = 'letters') {
     app.store.record(kind, target, misses <= 2);
     const what = isNumbers ? 'Číslo' : 'Písmeno';
     await celebrate(app, `Výborně! ${what} ${target} je hotové.`, 1600, `Výborně! ${what} ${spokenChar(target)} je hotové.`);
-    if (!root.isConnected) return;
+    if (!alive()) return;
     if (app.taskCompleted(isNumbers ? 'writeNumbers' : 'writeLetters')) return;
     target = suggest(target);
     start();

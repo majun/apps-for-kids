@@ -1,6 +1,6 @@
 // Offline režim: s internetem se vždy načte nejnovější verze z webu,
 // bez internetu se použije poslední uložená kopie v tabletu.
-const VERSION = 'ucime-se-v2';
+const VERSION = 'ucime-se-v3';
 const TIMEOUT_MS = 4000;
 const FILES = [
   './',

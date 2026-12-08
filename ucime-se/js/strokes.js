@@ -22,7 +22,7 @@ const LETTERS = {
   D: [[[20, 0], [20, 100]], cat([[20, 0], [42, 0]], arc(42, 50, 40, 50, -90, 90), [[20, 100]])],
   E: [[[22, 0], [22, 100]], [[22, 0], [78, 0]], [[22, 50], [70, 50]], [[22, 100], [78, 100]]],
   F: [[[25, 0], [25, 100]], [[25, 0], [80, 0]], [[25, 50], [70, 50]]],
-  G: [arc(55, 50, 38, 50, -40, -360), [[62, 50], [93, 50], [93, 92]]],
+  G: [arc(55, 50, 38, 50, -40, -355), [[62, 55], [93, 55]]],
   H: [[[20, 0], [20, 100]], [[80, 0], [80, 100]], [[20, 50], [80, 50]]],
   I: [[[50, 0], [50, 100]]],
   J: [cat([[68, 0], [68, 70]], arc(44, 70, 24, 30, 0, 180))],
@@ -49,12 +49,12 @@ const DIGITS = {
   1: [[[33, 22], [56, 0], [56, 100]]],
   2: [cat(arc(50, 28, 28, 28, -170, 25), [[22, 100], [80, 100]])],
   3: [cat(arc(48, 25, 27, 25, -160, 90), arc(48, 75, 30, 25, -90, 160))],
-  4: [[[52, 0], [17, 70], [85, 70]], [[64, 30], [64, 100]]],
-  5: [cat([[76, 0], [32, 0], [28, 45]], arc(50, 70, 30, 30, -140, 150))],
-  6: [cat([[74, 3], [52, 10], [34, 28], [24, 52]], arc(50, 72, 28, 28, 180, -180))],
+  4: [[[52, 0], [17, 70], [85, 70]], [[64, 0], [64, 100]]],
+  5: [cat([[32, 0], [28, 45]], arc(50, 70, 30, 30, -140, 150)), [[32, 0], [76, 0]]],
+  6: [cat(arc(72, 72, 50, 70, -95, -180), arc(50, 72, 28, 28, 180, -180))],
   7: [[[20, 0], [80, 0], [40, 100]]],
   8: [cat(arc(50, 25, 24, 25, -20, -270), arc(50, 75, 28, 25, -90, 270), arc(50, 25, 24, 25, 90, -20))],
-  9: [cat(arc(50, 28, 28, 28, 0, -360), [[78, 28], [74, 100]])],
+  9: [cat(arc(50, 28, 28, 28, -20, -380), [[74, 100]])],
 };
 
 export function glyph(ch) {
@@ -118,22 +118,20 @@ export class StrokeTracker {
   /** @returns {'ok'|'off'|'idle'} */
   move(x, y) {
     if (!this.active) return 'idle';
-    const lo = Math.max(0, this.p - 8);
-    const hi = Math.min(this.pts.length - 1, this.p + 30);
-    let best = -1;
-    let bd = Infinity;
+    const lo = Math.max(0, this.p - 25); // zpět jen pro kontrolu „v cestě“, p se nikdy nevrací
+    // jen malý krok dopředu: tah se nesmí „přeskočit“ na pozdější část, která se kříží nebo překrývá (9, 8, B…)
+    const hi = Math.min(this.pts.length - 1, this.p + 10);
+    // Z bodů v toleranci bereme ten nejdál vpředu: kde se tah vrací po své čáře
+    // (prostředek B, nožička 9), rozhoduje pokračování tahu, ne čára za námi.
+    let fwd = -1;
     for (let j = lo; j <= hi; j++) {
-      const d = dist([x, y], this.pts[j]);
-      if (d < bd) {
-        bd = d;
-        best = j;
-      }
+      if (dist([x, y], this.pts[j]) <= this.tol) fwd = j;
     }
-    if (bd > this.tol) {
+    if (fwd === -1) {
       this.active = false;
       return 'off';
     }
-    if (best > this.p) this.p = best;
+    if (fwd > this.p) this.p = fwd;
     this.last = [x, y];
     return 'ok';
   }

@@ -6,6 +6,7 @@ const PER_SET = 4;
 
 export function render(root, app) {
   const s = app.settings;
+  const alive = app.alive();
   let index = 0;
   let set;
   let cards;
@@ -63,7 +64,7 @@ export function render(root, app) {
       });
       b.addEventListener('pointerdown', () => {
         clearTimeout(pressTimer);
-        pressTimer = setTimeout(() => app.say([...b.dataset.card].map(letterName).join(', ')), 600);
+        pressTimer = setTimeout(() => alive() && app.say([...b.dataset.card].map(letterName).join(', ')), 600);
       });
       for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => clearTimeout(pressTimer));
       b.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -97,6 +98,7 @@ export function render(root, app) {
       set.forEach((w) => app.store.record('words', w.w, firstTry));
       app.store.result('read', firstTry, 3, 3);
       await celebrate(app, 'Všechno sedí. Výborně!', 1500);
+      if (!alive()) return;
       if (app.taskCompleted('read')) return;
       index = (index + 1) % PER_SET;
       next();
@@ -105,7 +107,7 @@ export function render(root, app) {
       showControl = true;
       draw();
       wiggle(root.querySelector('.pictures'));
-      app.say('Porovnej kartičky s kontrolní kartou. Kartičku vrátíš ťuknutím.');
+      app.say('Porovnej kartičky s kontrolní kartou. | Kartičku vrátíš ťuknutím. | Když slovo nevíš, podrž na kartičce prst a uslyšíš písmena.');
     }
   }
 

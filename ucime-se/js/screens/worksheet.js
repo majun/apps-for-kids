@@ -31,8 +31,9 @@ export function worksheetHtml(o) {
   if (o.sums) {
     parts.push('<h3>Sečti</h3><div class="ws-grid">');
     for (let i = 0; i < 6; i++) {
-      const a = rand(1, Math.min(10, o.maxNumber - 1));
-      const b = rand(1, Math.min(10, o.maxNumber - a));
+      const lim = o.sumMax ?? o.maxNumber;
+      const a = rand(1, Math.min(10, lim - 1));
+      const b = rand(1, Math.min(10, lim - a));
       parts.push(`<span>${a} + ${b} = ____</span>`);
     }
     parts.push('</div>');
@@ -40,8 +41,9 @@ export function worksheetHtml(o) {
   if (o.compare) {
     parts.push('<h3>Doplň &lt; &gt; =</h3><div class="ws-grid">');
     for (let i = 0; i < 6; i++) {
-      const a = rand(0, o.maxNumber);
-      const b = Math.random() < 0.2 ? a : rand(0, o.maxNumber);
+      const lim = o.compareMax ?? o.maxNumber;
+      const a = rand(0, lim);
+      const b = Math.random() < 0.2 ? a : rand(0, lim);
       parts.push(`<span>${a} <span class="ws-circle"></span> ${b}</span>`);
     }
     parts.push('</div>');

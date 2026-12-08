@@ -1,4 +1,5 @@
 // Obsah: motivy, slova, jména písmen, barvy montessori korálků.
+// Slova jsou jen spisovná česká podstatná jména v 1. pádě (žádné zkratky ani hovorové tvary).
 
 export const THEMES = {
   auta: { name: 'Auta', items: ['🚗', '🚌', '🚕', '🚓', '🚜', '🚒', '🚑', '🏎️'], helper: '🚗' },
@@ -8,17 +9,17 @@ export const THEMES = {
 
 export const WORDS = [
   { w: 'AUTO', e: '🚗', t: 'auta' },
-  { w: 'BUS', e: '🚌', t: 'auta' },
+  { w: 'AUTOBUS', e: '🚌', t: 'auta' },
   { w: 'VLAK', e: '🚂', t: 'auta' },
   { w: 'KOLO', e: '🚲', t: 'auta' },
   { w: 'TAXI', e: '🚕', t: 'auta' },
   { w: 'LOĎ', e: '🚢', t: 'auta' },
   { w: 'TRAKTOR', e: '🚜', t: 'auta' },
-  { w: 'MOTORKA', e: '🏍️', t: 'auta' },
-  { w: 'DINO', e: '🦖', t: 'dino' },
+  { w: 'JEŘÁB', e: '🏗️', t: 'auta' },
+  { w: 'JEŠTĚR', e: '🦎', t: 'dino' },
   { w: 'VEJCE', e: '🥚', t: 'dino' },
   { w: 'KOST', e: '🦴', t: 'dino' },
-  { w: 'LES', e: '🌲', t: 'dino' },
+  { w: 'STROM', e: '🌳', t: 'dino' },
   { w: 'SOPKA', e: '🌋', t: 'dino' },
   { w: 'DRAK', e: '🐉', t: 'dino' },
   { w: 'LIST', e: '🍃', t: 'dino' },
@@ -27,7 +28,7 @@ export const WORDS = [
   { w: 'HVĚZDA', e: '⭐', t: 'vesmir' },
   { w: 'SLUNCE', e: '☀️', t: 'vesmir' },
   { w: 'ZEMĚ', e: '🌍', t: 'vesmir' },
-  { w: 'UFO', e: '🛸', t: 'vesmir' },
+  { w: 'KOMETA', e: '☄️', t: 'vesmir' },
   { w: 'OKO', e: '👁️' },
   { w: 'LEV', e: '🦁' },
   { w: 'PES', e: '🐶' },
