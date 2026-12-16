@@ -618,3 +618,10 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   .celebrate-badge svg { width: 72px; height: 72px; }
   .celebrate-text { font-size: 30px; }
 }
+
+/* Pokusy u psaní perem */
+.pad-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pad-head strong { font-size: 18px; }
+.tries { display: inline-flex; gap: 6px; }
+.tries i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--ink); background: var(--accent); }
+.tries i.used { background: #e2e8f0; border-color: #94a3b8; }
