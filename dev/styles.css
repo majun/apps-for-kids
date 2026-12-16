@@ -1,4 +1,6 @@
+/* Jen světlý vzhled: Chrome na telefonu by jinak barvy sám ztmavil. */
 :root {
+  color-scheme: only light;
   --ink: #1e293b;
   --muted: #475569;
   --line: #cbd5e1;
@@ -416,4 +418,203 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .control-note { color: #15803d; }
 .mem-tap { font-size: 18px; font-weight: 700; color: #64748b; margin-right: 16px; }
 
-.dev-badge { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 999; pointer-events: none; padding: 2px 12px; border-radius: 10px 10px 0 0; background: #dc2626; color: #fff; font-size: 13px; font-weight: 800; opacity: 0.85; }
+.dev-badge { position: fixed; left: 50%; top: 0; transform: translateX(-50%); z-index: 999; pointer-events: none; padding: 1px 10px; border-radius: 0 0 8px 8px; background: #dc2626; color: #fff; font-size: 11px; font-weight: 800; opacity: 0.85; max-width: 70vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ===== Telefon na výšku (šířka do 600 px). Tablet na šířku tato pravidla nezasáhnou. ===== */
+@media (max-width: 600px) {
+  .screen { padding: max(8px, env(safe-area-inset-top)) 10px 12px; gap: 10px; overflow-x: hidden; overflow-y: auto; }
+  .screen > * { flex-shrink: 0; } /* obrazovka se posouvá, části se nesmí smrsknout */
+  .panel { padding: 12px; gap: 10px; border-width: 2.5px; border-radius: 16px; }
+  .panel > strong { font-size: 16px; }
+  .panel h2 { font-size: 19px; gap: 10px; }
+  .btn { min-height: 52px; font-size: 17px; border-radius: 14px; }
+  .btn-small { min-height: 44px; font-size: 15px; }
+  .small { font-size: 13px; }
+  .helper { display: none; }
+
+  /* Horní lišta */
+  .top { gap: 8px; min-height: 52px; flex-wrap: wrap; }
+  .top .grow { display: none; }
+  .top-title { font-size: 20px; flex: 1; min-width: 0; }
+  .top-right { margin-left: auto; font-size: 13px; }
+  .btn-icon { width: 46px; height: 46px; border-radius: 12px; }
+  .btn-icon svg { width: 24px; height: 24px; }
+  .btn-voice { width: 52px; height: 52px; }
+  .btn-voice svg { width: 28px; height: 28px; }
+  .dots { gap: 4px; }
+  .dot { width: 11px; height: 11px; }
+
+  /* Domů */
+  .top .today { order: 5; width: 100%; flex-direction: row; align-items: center; gap: 10px; }
+  .today-label { font-size: 14px; white-space: nowrap; }
+  .bar { flex: 1; width: auto; height: 14px; }
+  .btn-lock { width: 46px; height: 46px; }
+  .home-grid { gap: 12px; flex: none; }
+  .badge { width: 40px; height: 40px; font-size: 18px; }
+  .tiles { grid-auto-rows: auto; gap: 8px; }
+  .tile { padding: 6px; border-width: 2.5px; border-radius: 14px; }
+  .tile strong { font-size: 14px; }
+  .tile-art { flex: none; height: 54px; }
+  .art-row { font-size: 16px; }
+  .art-glyph { font-size: 36px; }
+  .worlds { flex-wrap: wrap; gap: 8px; font-size: 16px; }
+  .worlds strong { width: 100%; }
+  .chip { min-height: 46px; padding: 0 14px; }
+  .locked-banner { font-size: 16px; padding: 10px 14px; }
+
+  /* Rozložení činností: vše pod sebou */
+  .beads-layout, .cmp-layout, .write-layout, .read-layout, .done-layout, .answer-layout { flex-direction: column; gap: 10px; flex: none; }
+  .side, .side-wide, .steps { width: auto; }
+  .center-col { gap: 18px; justify-content: flex-start; padding-top: 8px; }
+  .choices { flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .choice { width: 80px; height: 80px; font-size: 40px; border-radius: 16px; box-shadow: 0 4px 0 var(--ink); }
+  .num-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  .num { height: 44px; font-size: 18px; }
+
+  /* Korálky, odčítání */
+  .mat { gap: 12px; }
+  .equation { font-size: 44px; gap: 10px; }
+  .answer-box { min-width: 70px; height: 62px; border-width: 3px; border-radius: 14px; }
+  .bead { width: 22px; height: 22px; }
+  .mat-bars .bead { width: 24px; height: 24px; }
+  .mat-bars { gap: 8px; }
+  .mat-bars .op { font-size: 30px; }
+  .hint { font-size: 16px; text-align: center; }
+  .count-bead { min-width: 28px; font-size: 13px; padding: 2px; }
+  .sub-bead { padding: 2px; }
+  .sub-bead .bead { width: 32px; height: 32px; }
+
+  /* Porovnávání */
+  .cmp-board { gap: 8px; }
+  .cmp-side { padding: 8px; gap: 6px; }
+  .group { gap: 4px; }
+  .thing { width: 42px; height: 42px; font-size: 32px; }
+  .cmp-num { font-size: 52px; }
+  .compare-bar .bead { width: 12px; height: 12px; }
+  .cmp-slot { width: 76px; height: 76px; font-size: 52px; border-width: 3px; border-radius: 18px; }
+  .sign { height: 64px; font-size: 38px; }
+
+  /* Kde chybí číslo */
+  .num-row { gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .num-cell { width: 62px; height: 62px; font-size: 32px; border-radius: 14px; }
+
+  /* Psaní odpovědi perem */
+  .count-mat, .dict-mat { flex: none; gap: 14px; }
+  .frames { gap: 10px; }
+  .frame { grid-template-columns: repeat(5, 50px); grid-auto-rows: 50px; gap: 5px; padding: 6px; border-width: 2px; }
+  .item { font-size: 30px; border-radius: 10px; }
+  .hint-number { font-size: 72px; }
+  .hint-number span { font-size: 18px; }
+  .dict-mat { flex-direction: row; justify-content: center; }
+  .btn-listen { padding: 14px 18px; font-size: 16px; border-radius: 20px; gap: 6px; }
+  .btn-listen svg { width: 54px; height: 54px; }
+  .dict-show { font-size: 96px; min-width: 110px; }
+  .pad-panel { flex: none; }
+  .pad-cell { height: 190px; max-width: 150px; }
+  .pad-one .pad-cell { max-width: 190px; }
+
+  /* Okénka s otázkou */
+  .modal { padding: 12px; }
+  .modal-card { padding: 18px; gap: 14px; width: 100%; }
+  .modal-show { font-size: 80px; min-width: 120px; }
+  .modal-q { font-size: 22px; }
+  .modal-buttons { flex-direction: column; width: 100%; gap: 10px; }
+  .modal-buttons .btn { min-height: 60px; font-size: 20px; }
+  .modal-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; gap: 8px; }
+  .modal-tiles .num { height: 56px; font-size: 26px; }
+
+  /* Domeček čísel */
+  .roof { border-left-width: 125px; border-right-width: 125px; border-bottom-width: 86px; }
+  .roof span { left: -40px; width: 80px; top: 22px; font-size: 54px; }
+  .floor { border-width: 3px; }
+  .window { width: 112px; height: 92px; font-size: 54px; }
+  .window + .window { border-left-width: 3px; }
+
+  /* Číselná osa */
+  .line-layout { gap: 14px; }
+  .line-task { font-size: 44px; gap: 10px; }
+  .line-task .answer-box { min-width: 70px; height: 62px; }
+  .line-dir { font-size: 28px; }
+  .line-panel { padding: 16px 18px 12px; }
+  .axis { height: 130px; }
+  .axis-line { left: -8px; right: -8px; top: 70px; height: 4px; }
+  .tick { top: 52px; width: 30px; margin-left: -15px; height: 76px; }
+  .tick::before { width: 3px; height: 36px; }
+  .tick span { font-size: 17px; }
+  .axis.long .tick { width: 17px; margin-left: -8.5px; }
+  .axis.long .tick span { font-size: 11px; }
+  .axis.long .tick.start span { padding: 0 2px; }
+  .hero { font-size: 40px; }
+
+  /* Slabiky */
+  .choice.syl { width: 104px; height: 88px; font-size: 40px; }
+  .syl-build .slot { width: 72px; height: 82px; font-size: 48px; }
+  .syl-row { grid-template-columns: repeat(5, minmax(0, 56px)); }
+  .syl-row .letter { height: 56px; font-size: 30px; }
+
+  /* Hlásky */
+  .snd-top { gap: 14px; }
+  .picture { width: 120px; height: 100px; font-size: 64px; border-radius: 14px; }
+  .picture-big { width: 170px; height: 140px; font-size: 96px; }
+  .snd-letter { width: 76px; height: 96px; font-size: 60px; }
+  .snd-boxes { gap: 5px; }
+  .snd-box { width: 48px; height: 54px; font-size: 30px; }
+  .choice.pos { width: 104px; height: 70px; gap: 5px; }
+  .choice.pos i { width: 24px; height: 24px; border-width: 2px; border-radius: 5px; }
+  .count-choices .choice { width: 64px; height: 64px; font-size: 32px; }
+
+  /* Skládání slov */
+  .words-layout { display: flex; flex-direction: column; gap: 10px; flex: none; }
+  .word-card { flex-direction: column; gap: 12px; }
+  .slots { gap: 6px; justify-content: center; }
+  .slot { width: 54px; height: 64px; font-size: 36px; border-radius: 10px; }
+  .letters { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; }
+  .letter { height: 54px; font-size: 30px; border-radius: 10px; }
+
+  /* Čtení s kartičkami */
+  .read-main { gap: 10px; }
+  .pictures { gap: 8px; }
+  .pic-col { gap: 6px; min-width: 0; }
+  .pic-col .picture { height: 90px; font-size: 56px; }
+  .control { font-size: 14px; letter-spacing: 0; }
+  .drop { height: 54px; font-size: 18px; letter-spacing: 0; border-radius: 10px; }
+  .cards { gap: 8px; }
+  .word { min-width: 0; height: 56px; padding: 0 14px; font-size: 24px; letter-spacing: 1px; border-radius: 12px; }
+
+  /* Pexeso */
+  .mem-grid { flex: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 24px; }
+  .mem-grid.big { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; }
+  .mem-card { border-width: 3px; border-radius: 14px; box-shadow: 0 3px 0 var(--ink); min-height: 96px; }
+  .mem-back { font-size: 36px; }
+  .mem-pic { font-size: 48px; }
+  .mem-word { font-size: 22px; letter-spacing: 0; }
+  .mem-score { font-size: 20px; }
+  .mem-tap { font-size: 13px; margin-right: 8px; }
+
+  /* Psaní písmen a číslic */
+  .steps { flex-direction: row; flex-wrap: wrap; gap: 6px 12px; padding: 10px; }
+  .steps > strong, .steps p { display: none; }
+  .step { font-size: 13px; gap: 5px; }
+  .step span { width: 26px; height: 26px; font-size: 13px; }
+  .board { min-height: 0; height: 52vh; flex: none; }
+  .board-clear { width: 46px; height: 46px; }
+  .char-grid, .char-grid.nums { grid-template-columns: repeat(9, minmax(0, 1fr)); max-height: none; }
+  .char { height: 36px; font-size: 15px; }
+
+  /* Hotovo, rodič */
+  .done-badge { width: 100px; height: 100px; }
+  .done-badge svg { width: 60px; height: 60px; }
+  .done-mins { font-size: 24px; }
+  .done-list { font-size: 16px; }
+  .day-dot { width: 36px; height: 36px; }
+  .day { font-size: 13px; }
+  .tabs { flex-wrap: wrap; gap: 6px; }
+  .tab { min-height: 44px; padding: 0 12px; font-size: 15px; }
+  .gate { width: 100%; }
+  .gate label { font-size: 22px; }
+  .m-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+
+  .celebrate-badge { width: 120px; height: 120px; }
+  .celebrate-badge svg { width: 72px; height: 72px; }
+  .celebrate-text { font-size: 30px; }
+}
