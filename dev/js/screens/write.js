@@ -68,7 +68,7 @@ export function render(root, app, mode = 'letters') {
             <strong>Moje ${esc(target)} dnes</strong>
             <div class="thumbs" id="thumbs"></div>
           </section>
-          <button class="btn" id="show">Ukaž mi to</button>
+          <button class="btn" id="show">${ICON.play}Ukaž mi to</button>
         </aside>
       </main>`;
 

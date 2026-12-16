@@ -1,5 +1,5 @@
 import { THEMES } from '../content.js';
-import { ICON, esc } from '../ui.js';
+import { ICON, esc, plural } from '../ui.js';
 
 const NUMBERS = [
   { id: 'beads', href: '#beads', title: 'Sčítání s korálky', art: '<span class="art-beads"><i style="background:#ec407a"></i><i style="background:#ec407a"></i><i style="background:#ec407a"></i><b>+</b><i style="background:#fdd835"></i><i style="background:#fdd835"></i></span>' },
@@ -24,13 +24,23 @@ const LETTERS = [
   { id: 'memory', href: '#memory', title: 'Pexeso', art: '<span class="art-row">🐶 ⇄ PES</span>' },
 ];
 
-function tiles(list, enabled, locked) {
+/** Dnešní stav hry: kolik úloh dítě udělalo (✓) a kolik z nich napoprvé (★). */
+function status(t, id) {
+  const n = t.counts[id] ?? 0;
+  if (!n) return '';
+  const good = Math.min(n, t.good?.[id] ?? 0);
+  return `<span class="tile-status" aria-label="Dnes ${n}, napoprvé ${good}"><b class="st-done">${ICON.check}${n}</b>${good ? `<b class="st-good">${ICON.star}${good}</b>` : ''}</span>`;
+}
+
+function tiles(list, enabled, locked, t) {
   return list
-    .map((t) =>
-      enabled[t.id] && !locked
-        ? `<a class="tile" href="${t.href}"><span class="tile-art">${t.art}</span><strong>${t.title}</strong></a>`
-        : `<div class="tile tile-off" aria-disabled="true"><span class="tile-art">${t.art}</span><strong>${t.title}</strong></div>`,
-    )
+    .map((x) => {
+      const inner = `<span class="tile-art">${x.art}</span><strong>${x.title}</strong>${status(t, x.id)}`;
+      const played = t.counts[x.id] ? 'tile-played' : '';
+      return enabled[x.id] && !locked
+        ? `<a class="tile ${played}" href="${x.href}">${inner}</a>`
+        : `<div class="tile tile-off ${played}" aria-disabled="true">${inner}</div>`;
+    })
     .join('');
 }
 
@@ -40,6 +50,9 @@ export function render(root, app) {
   const locked = app.isLocked();
   const pct = Math.min(100, Math.round((t.seconds / (s.goalMin * 60)) * 100));
   const mins = Math.floor(t.seconds / 60);
+  const done = Object.values(t.counts).filter(Boolean);
+  const games = done.length;
+  const tasks = done.reduce((a, b) => a + b, 0);
   const hello = s.name ? `Ahoj, ${esc(s.name)}!` : 'Ahoj!';
 
   root.innerHTML = `
@@ -48,7 +61,7 @@ export function render(root, app) {
     <h1 class="top-title">${hello} ${locked ? 'Dnes máš hotovo.' : 'Co dnes zkusíš?'}</h1>
     <div class="grow"></div>
     <div class="today">
-      <div class="today-label">Dnes ${mins} z ${s.goalMin} minut</div>
+      <div class="today-label">Dnes ${mins} z ${s.goalMin} minut${games ? ` · ${games} ${plural(games, ['hra', 'hry', 'her'])}, ${tasks} ${plural(tasks, ['úloha', 'úlohy', 'úloh'])}` : ''}</div>
       <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>
     </div>
     <button class="btn-lock" id="lock" aria-label="Pro rodiče (podržet 3 sekundy)">${ICON.lock}<span class="lock-fill"></span></button>
@@ -57,11 +70,11 @@ export function render(root, app) {
   <main class="home-grid">
     <section class="panel">
       <h2><span class="badge">12</span>Čísla 0–${s.maxNumber}</h2>
-      <div class="tiles">${tiles(NUMBERS, s.enabled, locked)}</div>
+      <div class="tiles">${tiles(NUMBERS, s.enabled, locked, t)}</div>
     </section>
     <section class="panel">
       <h2><span class="badge">A</span>Písmena a slova</h2>
-      <div class="tiles">${tiles(LETTERS, s.enabled, locked)}</div>
+      <div class="tiles">${tiles(LETTERS, s.enabled, locked, t)}</div>
     </section>
   </main>
   <footer class="worlds">

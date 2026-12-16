@@ -625,3 +625,26 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .tries { display: inline-flex; gap: 6px; }
 .tries i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--ink); background: var(--accent); }
 .tries i.used { background: #e2e8f0; border-color: #94a3b8; }
+
+/* Tlačítka velkými písmeny (dítě zatím čte jen velká tiskací) a s ikonou.
+   Rodičovská část zůstává normálně. */
+.btn, .btn-listen span, .tile strong, .chip, .modal-buttons .btn { text-transform: uppercase; letter-spacing: 0.02em; }
+.screen-parent .btn, .screen-parent .tab { text-transform: none; letter-spacing: normal; }
+.btn svg { width: 24px; height: 24px; flex: none; }
+.btn-main svg { width: 28px; height: 28px; }
+
+/* Dnešní stav hry na dlaždici */
+.tile { position: relative; }
+.tile-played { border-color: #15803d; background: #f0fdf4; }
+.tile-status { position: absolute; top: -10px; right: -8px; display: flex; gap: 4px; pointer-events: none; }
+.tile-status b { display: inline-flex; align-items: center; gap: 2px; height: 26px; padding: 0 8px; border-radius: 13px; font-size: 15px; font-weight: 800; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+.st-done { background: #16a34a; color: #fff; }
+.st-done svg { width: 15px; height: 15px; }
+.st-good { background: #fde047; color: #713f12; }
+.tiles { padding-top: 8px; }
+@media (max-width: 600px) {
+  .tile-status { top: -9px; right: -5px; }
+  .tile-status b { height: 22px; padding: 0 6px; font-size: 13px; }
+  .tile strong { font-size: 12.5px; }
+  .btn svg { width: 22px; height: 22px; }
+}

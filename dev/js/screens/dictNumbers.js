@@ -48,9 +48,9 @@ export function render(root, app) {
           <section class="panel pad-panel">
             <div class="pad-head"><strong>Napiš číslo</strong><span id="tries">${triesHtml(tries)}</span></div>
             <div id="pad" class="pad-wrap"></div>
-            <button class="btn btn-small" id="clear">${ICON.undo} Smazat</button>
+            <button class="btn btn-small" id="clear">${ICON.undo}Smazat</button>
           </section>
-          <button class="btn btn-main" id="ok">Hotovo</button>
+          <button class="btn btn-main" id="ok">${ICON.check}Hotovo</button>
         </aside>
       </main>`;
     pad?.destroy();

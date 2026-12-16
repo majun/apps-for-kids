@@ -1,5 +1,5 @@
 import { allWords, ALPHABET, VOWELS, MAX_WORD, letterName } from '../content.js';
-import { header, dots, shuffle, celebrate, wiggle, learnedLetters } from '../ui.js';
+import { header, dots, shuffle, celebrate, wiggle, learnedLetters, ICON } from '../ui.js';
 
 const PER_SET = 6;
 
@@ -64,7 +64,7 @@ export function render(root, app) {
           </div>
         </section>
         <aside class="side">
-          <button class="btn btn-main" id="readit">Přečti mi to</button>
+          <button class="btn btn-main" id="readit">${ICON.speaker}Přečti mi to</button>
           <p class="small">Samohlásky jsou modré, souhlásky červené. Ťukni na písmeno ve slově a vrátí se zpět.</p>
         </aside>
       </main>`;

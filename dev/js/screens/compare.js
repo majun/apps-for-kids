@@ -1,5 +1,5 @@
 import { THEMES, BEAD_COLORS } from '../content.js';
-import { header, dots, rand, pick, celebrate, wiggle } from '../ui.js';
+import { header, dots, rand, pick, celebrate, wiggle, ICON } from '../ui.js';
 
 const PER_SET = 8;
 const SIGN_WORD = { '>': 'je větší než', '<': 'je menší než', '=': 'se rovná' };
@@ -78,7 +78,7 @@ export function render(root, app) {
             </div>
             <p class="small">Značka je hladový krokodýl: pusu otvírá tam, kde je víc.</p>
           </section>
-          <button class="btn" id="check">${task.level <= 2 ? 'Udělej dvojice' : 'Ukaž korálky'}</button>
+          <button class="btn" id="check">${ICON.help}${task.level <= 2 ? 'Udělej dvojice' : 'Ukaž korálky'}</button>
         </aside>
       </main>`;
 

@@ -51,16 +51,16 @@ export function render(root, app) {
       <main class="answer-layout">
         <section class="panel count-mat">
           <div class="frames">${itemsHtml(task.n, task.emoji)}</div>
-          <button class="btn btn-small" id="again">Počítat znovu</button>
+          <button class="btn btn-small" id="again">${ICON.undo}Počítat znovu</button>
           ${shown ? `<div class="hint-number" id="show"><span>Napiš:</span> ${task.n}</div>` : ''}
         </section>
         <aside class="side side-wide">
           <section class="panel pad-panel">
             <div class="pad-head"><strong>Napiš číslo</strong><span id="tries">${triesHtml(tries)}</span></div>
             <div id="pad" class="pad-wrap"></div>
-            <button class="btn btn-small" id="clear">${ICON.undo} Smazat</button>
+            <button class="btn btn-small" id="clear">${ICON.undo}Smazat</button>
           </section>
-          <button class="btn btn-main" id="ok">Hotovo</button>
+          <button class="btn btn-main" id="ok">${ICON.check}Hotovo</button>
         </aside>
       </main>`;
     pad?.destroy();
