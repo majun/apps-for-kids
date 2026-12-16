@@ -102,10 +102,10 @@ export function render(root, app) {
         start();
       }
     } else {
-      // Karty necháme chvíli otočené (asi 3 s), ťuknutím kamkoli se schovají hned.
+      // Karty necháme chvíli otočené (5 s), ťuknutím kamkoli se schovají hned.
       waiting = true;
       draw();
-      await waitOrTap(3200);
+      await waitOrTap(5000);
       waiting = false;
       if (!alive()) return;
       root.querySelectorAll('.mem-card').forEach((el) => open.includes(Number(el.dataset.i)) && wiggle(el));
