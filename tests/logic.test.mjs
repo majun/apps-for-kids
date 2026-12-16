@@ -300,3 +300,13 @@ test('joinParts makes one utterance with a pause mark where | was', async () => 
   assert.equal(joinParts(splitSentences('V domečku bydlí číslo 9. | Kolik a 8, | je 9?')), 'V domečku bydlí číslo 9. Kolik a 8, je 9?');
   assert.equal(joinParts(splitSentences('lev | L | E | V')), 'lev. L. E. V.');
 });
+
+test('a number before a full stop is spoken as a cardinal, not an ordinal', async () => {
+  const { fixOrdinals, joinParts, splitSentences } = await import('../ucime-se/js/speech.js');
+  assert.equal(fixOrdinals('V domečku bydlí číslo 3.'), 'V domečku bydlí číslo tři.');
+  assert.equal(fixOrdinals('Kolik a 1, je 3?'), 'Kolik a 1, je 3?');
+  assert.equal(fixOrdinals('Ano, 20. Výborně! 1.'), 'Ano, dvacet. Výborně! jedna.');
+  assert.equal(fixOrdinals('To je 5 | 12.'), 'To je 5 | dvanáct.');
+  assert.equal(fixOrdinals(joinParts(splitSentences('To je 7 | Poslouchej'))), 'To je sedm. Poslouchej.');
+  assert.equal(fixOrdinals('Verze 1.5 a 100.'), 'Verze 1.5 a 100.');
+});

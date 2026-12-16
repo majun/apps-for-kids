@@ -35,6 +35,19 @@ function pickVoice() {
     null;
 }
 
+const NUM_WORDS = [
+  'nula', 'jedna', 'dva', 'tři', 'čtyři', 'pět', 'šest', 'sedm', 'osm', 'devět', 'deset',
+  'jedenáct', 'dvanáct', 'třináct', 'čtrnáct', 'patnáct', 'šestnáct', 'sedmnáct', 'osmnáct', 'devatenáct', 'dvacet',
+];
+
+/**
+ * Číslo s tečkou („bydlí číslo 3.“) čte hlas jako řadovou číslovku („třetí“).
+ * Před tečkou proto napíšeme číslo slovem: „bydlí číslo tři.“
+ */
+export function fixOrdinals(text) {
+  return text.replace(/(^|[^\d])(\d{1,2})\.(?=\s|$)/g, (m, pre, n) => (Number(n) <= 20 ? `${pre}${NUM_WORDS[Number(n)]}.` : m));
+}
+
 /** Spojí části do jednoho textu; místo značky „|“ dá tečku, aby hlas udělal pauzu. */
 export function joinParts(parts) {
   return parts.map((p) => (/[.!?:,;]$/.test(p) ? p : p + '.')).join(' ');
@@ -58,7 +71,7 @@ export function speak(text, { rate = 0.85, pitch = 1.05 } = {}) {
   if (!synth || !text) return Promise.resolve(true);
   synth.cancel();
   const split = splitSentences(text);
-  const parts = ONE_PIECE ? [joinParts(split)] : split;
+  const parts = (ONE_PIECE ? [joinParts(split)] : split).map(fixOrdinals);
   if (ONE_PIECE) pitch = 1;
   return new Promise((resolve) => {
     let i = 0;
