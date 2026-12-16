@@ -63,6 +63,7 @@ export function render(root, app) {
     if (r.status === 'retry' && r.empty) return;
     if (r.status === 'correct') {
       app.store.record('seenLetters', target, firstTry);
+      if (firstTry) app.store.goodToday('dictLetters');
       await celebrate(app, `${target}. Výborně!`, 1400, `${letterName(target)}. Výborně!`);
       if (!alive()) return;
       finish();
