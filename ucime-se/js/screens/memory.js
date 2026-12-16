@@ -17,6 +17,24 @@ export function makeDeck(pairs, preferTheme) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** Počká `ms`, nebo až dítě ťukne kamkoli (pak pokračuje hned). */
+function waitOrTap(ms) {
+  return new Promise((resolve) => {
+    let finished = false;
+    const done = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(t);
+      clearTimeout(arm);
+      removeEventListener('pointerdown', done, true);
+      resolve();
+    };
+    const t = setTimeout(done, ms);
+    // až po krátké chvíli, aby druhé ťuknutí na kartu karty hned neschovalo
+    const arm = setTimeout(() => addEventListener('pointerdown', done, true), 400);
+  });
+}
+
 export function render(root, app) {
   const s = app.settings;
   const alive = app.alive();
@@ -25,6 +43,7 @@ export function render(root, app) {
   let matched;
   let busy;
   let tries;
+  let waiting = false;
 
   function start() {
     const pairs = (app.store.data.levels.memory ?? 1) === 1 ? 4 : 6;
@@ -44,7 +63,7 @@ export function render(root, app) {
 
   function draw() {
     root.innerHTML = `
-      ${header('Pexeso: obrázek a slovo', `<span class="mem-score">${matched.size} / ${deck.length / 2}</span>`)}
+      ${header('Pexeso: obrázek a slovo', `${waiting ? '<span class="mem-tap">Ťukni kamkoli a hraj dál</span>' : ''}<span class="mem-score">${matched.size} / ${deck.length / 2}</span>`)}
       <main class="mem-grid ${deck.length > 8 ? 'big' : ''}">
         ${deck
           .map((c, i) => {
@@ -83,10 +102,14 @@ export function render(root, app) {
         start();
       }
     } else {
-      await sleep(1300);
+      // Karty necháme chvíli otočené (asi 3 s), ťuknutím kamkoli se schovají hned.
+      waiting = true;
+      draw();
+      await waitOrTap(3200);
+      waiting = false;
       if (!alive()) return;
       root.querySelectorAll('.mem-card').forEach((el) => open.includes(Number(el.dataset.i)) && wiggle(el));
-      await sleep(300);
+      await sleep(250);
       if (!alive()) return;
       open = [];
       busy = false;

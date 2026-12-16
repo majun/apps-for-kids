@@ -65,7 +65,11 @@ export function render(root, app) {
     const options = Array.from({ length: max + 1 }, (_, i) => String(i));
     const r = await check(app, pad, { kind: 'number', expected: String(task.n), state, options });
     busy = false;
-    if (!alive() || r.status === 'retry') return;
+    if (!alive()) return;
+    if (r.status === 'retry') {
+      if (!r.empty) showHint(); // i po nečitelném pokusu ukážeme předlohu k opsání
+      return;
+    }
     if (r.status === 'correct') {
       app.store.record('seenNumbers', String(task.n), firstTry);
       app.store.result('dictNumbers', firstTry, 2);
@@ -77,13 +81,18 @@ export function render(root, app) {
     } else {
       // ukážeme správné číslo jako předlohu a dítě ho napíše znovu
       firstTry = false;
-      shown = true;
-      const show = root.querySelector('#show');
-      show.textContent = task.n;
-      show.classList.add('on');
-      wiggle(show);
+      showHint();
       app.say(`To je ${r.value}. Poslouchej: ${task.n}.${howToWrite(task.n)} Napiš ho podle předlohy.`);
     }
+  }
+
+  function showHint() {
+    const show = root.querySelector('#show');
+    if (!show) return;
+    shown = true;
+    show.textContent = task.n;
+    show.classList.add('on');
+    wiggle(show);
   }
 
   next();

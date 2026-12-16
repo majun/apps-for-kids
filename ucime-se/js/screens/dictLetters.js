@@ -56,7 +56,11 @@ export function render(root, app) {
     busy = true;
     const r = await check(app, pad, { kind: 'letter', expected: target, state, options: pool });
     busy = false;
-    if (!alive() || r.status === 'retry') return;
+    if (!alive()) return;
+    if (r.status === 'retry') {
+      if (!r.empty) showHint(); // i po nečitelném pokusu ukážeme předlohu k opsání
+      return;
+    }
     if (r.status === 'correct') {
       app.store.record('seenLetters', target, firstTry);
       await celebrate(app, `${target}. Výborně!`, 1400, `${letterName(target)}. Výborně!`);
@@ -66,13 +70,18 @@ export function render(root, app) {
       next();
     } else {
       firstTry = false;
-      shown = true;
-      const show = root.querySelector('#show');
-      show.textContent = target;
-      show.classList.add('on');
-      wiggle(show);
+      showHint();
       app.say(`To je ${letterName(r.value)}. | Poslouchej: ${letterName(target)}. | Napiš ho podle předlohy.`);
     }
+  }
+
+  function showHint() {
+    const show = root.querySelector('#show');
+    if (!show) return;
+    shown = true;
+    show.textContent = target;
+    show.classList.add('on');
+    wiggle(show);
   }
 
   next();

@@ -231,7 +231,7 @@ export async function check(app, pad, { kind, expected, state, options }) {
   const filled = pad.filled();
   if (!filled.length) {
     app.say(kind === 'number' ? 'Nejdřív napiš číslo do okénka.' : 'Nejdřív napiš písmeno do okénka.');
-    return { status: 'retry' };
+    return { status: 'retry', empty: true };
   }
   const written = filled.map((i) => pad.strokes(i));
   const results = written.map((st) => recognize(st, labels));

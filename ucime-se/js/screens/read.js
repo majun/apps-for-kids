@@ -1,5 +1,5 @@
 import { letterName } from '../content.js';
-import { header, dots, shuffle, celebrate, wiggle } from '../ui.js';
+import { header, dots, shuffle, celebrate, wiggle, ICON } from '../ui.js';
 import { wordPool } from './words.js';
 
 const PER_SET = 4;
@@ -17,7 +17,7 @@ export function render(root, app) {
   let pressTimer = null;
 
   function next() {
-    set = wordPool(s, app.store.data.levels.read).slice(0, 3);
+    set = wordPool(s).slice(0, 3);
     cards = shuffle(set.map((w) => w.w));
     placed = [null, null, null];
     selected = null;
@@ -39,7 +39,7 @@ export function render(root, app) {
                 (w, i) => `<div class="pic-col">
                   <div class="picture">${w.e}</div>
                   ${showControl ? `<div class="control">${w.w}</div>` : ''}
-                  <button class="drop ${placed[i] ? 'full' : ''}" data-drop="${i}">${placed[i] ?? ''}</button>
+                  <button class="drop ${placed[i] ? 'full' : selected ? 'target' : ''}" data-drop="${i}">${placed[i] ?? ''}</button>
                 </div>`,
               )
               .join('')}
@@ -52,7 +52,10 @@ export function render(root, app) {
           </section>
         </div>
         <aside class="side">
-          <button class="btn" id="control">${showControl ? 'Schovat kontrolní kartu' : 'Ukaž kontrolní kartu'}</button>
+          <button class="btn btn-toggle ${showControl ? 'on' : ''}" id="control" aria-pressed="${showControl}">
+            ${ICON.help}<span>${showControl ? 'Schovat kontrolní kartu' : 'Ukaž kontrolní kartu'}</span>
+          </button>
+          ${showControl ? '<p class="small control-note">Kontrolní karta je vidět (zelená slova pod obrázky).</p>' : ''}
           <p class="small">Když nevíš, podrž prst na kartičce a uslyšíš písmena.</p>
         </aside>
       </main>`;

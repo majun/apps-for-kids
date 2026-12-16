@@ -272,7 +272,7 @@ test('sound analysis uses only words where letters = sounds, and audible targets
     assert.equal([...t.word.w].filter((c) => c === t.ch).length, 1);
     assert.equal(position(t.word.w, t.ch), t.answer);
     const c = soundTask('count', 1, []);
-    assert.ok(c.answer <= 4 && c.answer >= 2);
+    assert.ok(c.answer <= 5 && c.answer >= 2);
   }
 });
 
@@ -284,4 +284,13 @@ test('memory deck: pairs with different pictures and first letters', () => {
     assert.equal(new Set(words.map((w) => w[0])).size, 6);
     assert.ok(words.every((w) => [...w].length <= 4));
   }
+});
+
+test('words for building, reading and sounds have at most 5 letters, and some have 5', async () => {
+  const { wordPool } = await import('../ucime-se/js/screens/words.js');
+  const pool = wordPool({ customWords: '', theme: 'auta' });
+  assert.ok(pool.every((w) => [...w.w].length <= 5));
+  assert.ok(pool.filter((w) => [...w.w].length === 5).length >= 10);
+  assert.ok(SOUND_WORDS.every((w) => [...w.w].length <= 5));
+  assert.ok(SOUND_WORDS.some((w) => [...w.w].length === 5));
 });

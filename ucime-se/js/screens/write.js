@@ -15,18 +15,14 @@ export function render(root, app, mode = 'letters') {
     ? Array.from({ length: s.maxNumber + 1 }, (_, i) => String(i))
     : [...new Set([...(s.letterOrder || '').toUpperCase()].filter((c) => /[A-Z]/.test(c)))];
 
-  // Doporučený znak. Písmena: střídá první čtyři ještě nezvládnutá, po řadě podle školy.
-  // Číslice: náhodně ze všech ještě nezvládnutých (jiná než ta právě hotová).
+  // Doporučený znak: náhodně ze všech ještě nezvládnutých (jiný než ten právě hotový).
   const suggest = (current) => {
     const open = chars.filter((c) => app.store.mastery(kind, c) < 2);
-    if (isNumbers) {
-      const pool = (open.length ? open : chars).filter((c) => c !== current);
-      return pool.length ? pool[Math.floor(Math.random() * pool.length)] : chars[0];
-    }
-    const pool = open.length ? open.slice(0, 4) : chars;
-    const i = pool.indexOf(current);
-    return pool[(i + 1) % pool.length];
+    const pool = (open.length ? open : chars).filter((c) => c !== current);
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : chars[0];
   };
+  // V panelu „Vyber si“ jsou písmena podle abecedy (číslice od nejmenší).
+  const gridChars = isNumbers ? chars : [...chars].sort((a, b) => a.localeCompare(b, 'cs'));
   const spokenChar = (t) => (isNumbers ? t : letterName(t));
   const spoken = (t) => (isNumbers ? `číslo ${t}` : `písmeno ${letterName(t)}`);
 
@@ -65,7 +61,7 @@ export function render(root, app, mode = 'letters') {
           <section class="panel">
             <strong>Vyber si</strong>
             <div class="char-grid ${isNumbers ? 'nums' : ''}">
-              ${chars.map((c) => `<button class="char m${app.store.mastery(kind, c)} ${c === target ? 'on' : ''}" data-char="${c}">${c}</button>`).join('')}
+              ${gridChars.map((c) => `<button class="char m${app.store.mastery(kind, c)} ${c === target ? 'on' : ''}" data-char="${c}">${c}</button>`).join('')}
             </div>
           </section>
           <section class="panel">

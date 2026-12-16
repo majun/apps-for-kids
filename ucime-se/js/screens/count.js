@@ -86,7 +86,16 @@ export function render(root, app) {
     const options = Array.from({ length: max + 1 }, (_, i) => String(i));
     const r = await check(app, pad, { kind: 'number', expected: String(task.n), state, options });
     busy = false;
-    if (!alive() || r.status === 'retry') return;
+    if (!alive()) return;
+    if (r.status === 'retry') {
+      if (!r.empty && !shown) {
+        // i po nečitelném pokusu ukážeme správné číslo k opsání
+        shown = true;
+        draw();
+        wiggle(root.querySelector('#show'));
+      }
+      return;
+    }
     if (r.status === 'correct') {
       app.store.record('seenNumbers', String(task.n), firstTry);
       app.store.result('count', firstTry, 2);

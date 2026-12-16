@@ -1,17 +1,18 @@
-import { allWords, wordLevel, ALPHABET, VOWELS, letterName } from '../content.js';
+import { allWords, ALPHABET, VOWELS, MAX_WORD, letterName } from '../content.js';
 import { header, dots, shuffle, celebrate, wiggle, learnedLetters } from '../ui.js';
 
 const PER_SET = 6;
 
-/** Slova pro danou úroveň, slova z oblíbeného motivu napřed. */
-export function wordPool(settings, level) {
-  const words = allWords(settings.customWords);
-  let pool = words.filter((w) => wordLevel(w.w) === level);
-  if (pool.length < 3) pool = words.filter((w) => wordLevel(w.w) <= level);
+/** Krátká i delší slova (nejvýš 5 písmen) promíchaná, slova z oblíbeného motivu napřed. */
+export function wordPool(settings) {
+  const pool = allWords(settings.customWords).filter((w) => [...w.w].length <= MAX_WORD);
   const themed = shuffle(pool.filter((w) => w.t === settings.theme || w.custom));
   const rest = shuffle(pool.filter((w) => !(w.t === settings.theme || w.custom)));
   return [...themed, ...rest];
 }
+
+/** „K | O | Č | K | A“ – každá hláska zvlášť s pauzou (samohlásky jako písmeno, souhlásky jménem). */
+const spell = (w) => [...w].map((ch) => (VOWELS.has(ch) ? ch : letterName(ch))).join(' | ');
 
 export function letterBox(word, extra = 8, known = ALPHABET) {
   const letters = new Set([...word]);
@@ -36,7 +37,7 @@ export function render(root, app) {
   let checking = false;
 
   function next() {
-    if (!queue.length) queue = wordPool(s, app.store.data.levels.words);
+    if (!queue.length) queue = wordPool(s);
     word = queue.shift();
     slots = Array([...word.w].length).fill(null);
     box = letterBox(word.w, 8, learnedLetters(s));
@@ -68,7 +69,10 @@ export function render(root, app) {
         </aside>
       </main>`;
 
-    root.querySelector('#pic').addEventListener('click', () => app.say(word.w.toLowerCase()));
+    // Po prvním pokusu obrázek řekne i jednotlivé hlásky.
+    root.querySelector('#pic').addEventListener('click', () =>
+      app.say(firstTry ? word.w.toLowerCase() : `${word.w.toLowerCase()}. | ${spell(word.w)}`),
+    );
     root.querySelectorAll('[data-letter]').forEach((b) =>
       b.addEventListener('click', async () => {
         const c = b.dataset.letter;
@@ -113,7 +117,7 @@ export function render(root, app) {
     } else {
       firstTry = false;
       wiggle(root.querySelector('#slots'));
-      setTimeout(() => alive() && app.say(`Tady je napsáno: ${made.toLowerCase()}. Poslouchej: ${word.w.toLowerCase()}. | Ťukni na písmeno, které chceš vrátit, a zkus to znovu.`), 300);
+      setTimeout(() => alive() && app.say(`Tady je napsáno: ${made.toLowerCase()}. Poslouchej: ${word.w.toLowerCase()}. | Ťukni na písmeno, které chceš vrátit, a zkus to znovu. | Když ťukneš na obrázek, uslyšíš hlásky.`), 300);
     }
   }
 

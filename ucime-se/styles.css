@@ -409,3 +409,9 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 }
 .hint-number { font-size: 110px; font-weight: 800; line-height: 1; color: var(--ink); display: flex; align-items: baseline; gap: 16px; }
 .hint-number span { font-size: 24px; font-weight: 700; color: #64748b; }
+.drop.target { border-color: var(--accent); background: #fff7ed; box-shadow: 0 0 0 4px #fde68a; animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 8px #fde68a; } }
+.btn-toggle svg { flex: none; }
+.btn-toggle.on { background: #dcfce7; border-color: #15803d; color: #15803d; }
+.control-note { color: #15803d; }
+.mem-tap { font-size: 18px; font-weight: 700; color: #64748b; margin-right: 16px; }
