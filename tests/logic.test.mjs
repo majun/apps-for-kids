@@ -310,3 +310,13 @@ test('a number before a full stop is spoken as a cardinal, not an ordinal', asyn
   assert.equal(fixOrdinals(joinParts(splitSentences('To je 7 | Poslouchej'))), 'To je sedm. Poslouchej.');
   assert.equal(fixOrdinals('Verze 1.5 a 100.'), 'Verze 1.5 a 100.');
 });
+
+test('first-try successes are counted per day for stars on the home screen', () => {
+  const mem = new Map();
+  const st = new Store({ getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) });
+  st.goodToday('dictLetters');
+  st.result('beads', true, 2);
+  st.result('beads', false, 2);
+  st.goodToday('writeLetters');
+  assert.deepEqual(st.today().good, { dictLetters: 1, beads: 1, writeLetters: 1 });
+});

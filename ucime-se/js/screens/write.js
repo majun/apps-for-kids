@@ -436,6 +436,8 @@ export function render(root, app, mode = 'letters') {
 
     app.store.addDrawing(target, thumbnail());
     app.store.record(kind, target, misses <= 2);
+    // hvězdička: napsáno bez větších chyb (stejné měřítko jako „umí“ u písmen a číslic)
+    if (misses <= 2) app.store.goodToday(isNumbers ? 'writeNumbers' : 'writeLetters');
     const what = isNumbers ? 'Číslo' : 'Písmeno';
     await celebrate(app, `Výborně! ${what} ${target} je hotové.`, 1600, `Výborně! ${what} ${spokenChar(target)} je hotové.`);
     if (!alive()) return;

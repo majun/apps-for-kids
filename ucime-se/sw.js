@@ -1,6 +1,6 @@
 // Offline režim: s internetem se vždy načte nejnovější verze z webu,
 // bez internetu se použije poslední uložená kopie v tabletu.
-const BUILD = 'v13';
+const BUILD = 'v14';
 // Stabilní (/) a testovací (/dev/) verze mají každá své úložiště a navzájem si je nemažou.
 const SCOPE = new URL(self.registration.scope).pathname;
 const PREFIX = `ucime-se:${SCOPE}:`;
