@@ -294,3 +294,9 @@ test('words for building, reading and sounds have at most 5 letters, and some ha
   assert.ok(SOUND_WORDS.every((w) => [...w.w].length <= 5));
   assert.ok(SOUND_WORDS.some((w) => [...w.w].length === 5));
 });
+
+test('joinParts makes one utterance with a pause mark where | was', async () => {
+  const { joinParts, splitSentences } = await import('../ucime-se/js/speech.js');
+  assert.equal(joinParts(splitSentences('V domečku bydlí číslo 9. | Kolik a 8, | je 9?')), 'V domečku bydlí číslo 9. Kolik a 8, je 9?');
+  assert.equal(joinParts(splitSentences('lev | L | E | V')), 'lev. L. E. V.');
+});
