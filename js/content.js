@@ -43,7 +43,23 @@ export const WORDS = [
   { w: 'KOČKA', e: '🐱' },
   { w: 'MEDVĚD', e: '🐻' },
   { w: 'JABLKO', e: '🍎' },
+  { w: 'MOTÝL', e: '🦋' },
+  { w: 'ZEBRA', e: '🦓' },
+  { w: 'PANDA', e: '🐼' },
+  { w: 'KOALA', e: '🐨' },
+  { w: 'KRÁVA', e: '🐄' },
+  { w: 'BANÁN', e: '🍌' },
+  { w: 'MRKEV', e: '🥕' },
+  { w: 'ROBOT', e: '🤖' },
+  { w: 'BALÓN', e: '🎈' },
+  { w: 'KABÁT', e: '🧥' },
+  { w: 'TYGR', e: '🐯' },
+  { w: 'SLON', e: '🐘' },
+  { w: 'SOVA', e: '🦉' },
 ];
+
+/** Nejdelší slovo pro skládání, čtení a hlásky. */
+export const MAX_WORD = 5;
 
 /** Úroveň slova podle délky: 1 = do 3 písmen, 2 = 4 písmena, 3 = delší. */
 export function wordLevel(w) {

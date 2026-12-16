@@ -4,6 +4,17 @@
 import { recognize, learn, REJECT_SCORE, DIGITS, LETTERS } from './recognizer.js';
 import { letterName } from './content.js';
 import { ICON, esc } from './ui.js';
+import { glyph } from './strokes.js';
+
+/** Počet pokusů na jednu úlohu; po GUIDE_AFTER chybách se ukáže tečkovaná předloha k obtažení. */
+export const MAX_TRIES = 4;
+export const GUIDE_AFTER = 2;
+
+/** Kolečka pokusů: oranžová = zbývá, šedá = spotřebované. */
+export function triesHtml(used, max = MAX_TRIES) {
+  const left = Math.max(0, max - used);
+  return `<span class="tries" aria-label="Zbývá pokusů: ${left}">${Array.from({ length: max }, (_, i) => `<i class="${i < left ? 'left' : 'used'}"></i>`).join('')}</span>`;
+}
 
 export class Pad {
   /**
@@ -71,9 +82,47 @@ export class Pad {
     x.moveTo(8, base);
     x.lineTo(c.w - 8, base);
     x.stroke();
+    if (c.guide) this.drawGuide(x, c, top, base);
     x.strokeStyle = '#1e293b';
     x.lineJoin = 'round';
     for (const st of c.strokes) this.line(x, st, st.length > 1 ? 0 : -1);
+  }
+
+  /** Tečkovaná předloha znaku mezi horní linkou a účařím (jako v písance). */
+  drawGuide(x, c, top, base) {
+    const g = glyph(c.guide);
+    if (!g) return;
+    const sc = (base - top) / 100;
+    const x0 = (c.w - g.w * sc) / 2;
+    const path = (st) => {
+      x.beginPath();
+      st.forEach(([px, py], i) => (i ? x.lineTo : x.moveTo).call(x, x0 + px * sc, top + py * sc));
+      x.stroke();
+    };
+    x.save();
+    x.lineCap = 'round';
+    x.lineJoin = 'round';
+    x.strokeStyle = '#e2e8f0';
+    x.lineWidth = Math.max(14, c.h * 0.09);
+    g.strokes.forEach(path);
+    x.strokeStyle = '#64748b';
+    x.lineWidth = 5;
+    x.setLineDash([0.1, 11]);
+    g.strokes.forEach(path);
+    x.restore();
+  }
+
+  /**
+   * Ukáže v okénkách tečkovanou předlohu k obtažení. Číslo se zarovná doprava
+   * (jednotky v pravém okénku), stejně jako ho má dítě psát. Prázdný text předlohu smaže.
+   */
+  setGuide(text = '') {
+    const chars = [...text];
+    const offset = this.cells.length - chars.length;
+    this.cells.forEach((c, i) => {
+      c.guide = i >= offset ? chars[i - offset] : null;
+      this.draw(c);
+    });
   }
 
   line(x, st, from) {
@@ -132,6 +181,20 @@ export class Pad {
   /** Indexy políček, do kterých dítě něco napsalo. */
   filled() {
     return this.cells.map((c, i) => (c.strokes.length ? i : -1)).filter((i) => i >= 0);
+  }
+
+  /**
+   * Jednociferné číslo patří do pravého okénka (jednotky). Když dítě napíše
+   * jen do levého, přesuneme to doprava – okénka jsou stejně velká.
+   */
+  alignRight() {
+    if (this.cells.length !== 2) return;
+    const [l, r] = this.cells;
+    if (!l.strokes.length || r.strokes.length) return;
+    r.strokes = l.strokes;
+    l.strokes = [];
+    this.draw(l);
+    this.draw(r);
   }
 
   strokes(i) {
@@ -213,10 +276,11 @@ export async function check(app, pad, { kind, expected, state, options }) {
   const alive = app.alive();
   const labels = kind === 'number' ? DIGITS : LETTERS;
   const he = app.g('Napsal', 'Napsala');
+  if (kind === 'number') pad.alignRight();
   const filled = pad.filled();
   if (!filled.length) {
     app.say(kind === 'number' ? 'Nejdřív napiš číslo do okénka.' : 'Nejdřív napiš písmeno do okénka.');
-    return { status: 'retry' };
+    return { status: 'retry', empty: true };
   }
   const written = filled.map((i) => pad.strokes(i));
   const results = written.map((st) => recognize(st, labels));

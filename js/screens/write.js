@@ -1,5 +1,5 @@
 import { layout, StrokeTracker, resample } from '../strokes.js';
-import { letterName, THEMES } from '../content.js';
+import { letterName } from '../content.js';
 import { header, ICON, celebrate, wiggle, esc } from '../ui.js';
 import { dayKey } from '../store.js';
 
@@ -15,13 +15,14 @@ export function render(root, app, mode = 'letters') {
     ? Array.from({ length: s.maxNumber + 1 }, (_, i) => String(i))
     : [...new Set([...(s.letterOrder || '').toUpperCase()].filter((c) => /[A-Z]/.test(c)))];
 
-  // Doporučený znak: střídá první čtyři ještě nezvládnuté (ne jen dva), po řadě podle školy.
+  // Doporučený znak: náhodně ze všech ještě nezvládnutých (jiný než ten právě hotový).
   const suggest = (current) => {
-    const open = chars.filter((c) => app.store.mastery(kind, c) < 2).slice(0, 4);
-    const pool = open.length ? open : chars;
-    const i = pool.indexOf(current);
-    return pool[(i + 1) % pool.length];
+    const open = chars.filter((c) => app.store.mastery(kind, c) < 2);
+    const pool = (open.length ? open : chars).filter((c) => c !== current);
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : chars[0];
   };
+  // V panelu „Vyber si“ jsou písmena podle abecedy (číslice od nejmenší).
+  const gridChars = isNumbers ? chars : [...chars].sort((a, b) => a.localeCompare(b, 'cs'));
   const spokenChar = (t) => (isNumbers ? t : letterName(t));
   const spoken = (t) => (isNumbers ? `číslo ${t}` : `písmeno ${letterName(t)}`);
 
@@ -60,15 +61,14 @@ export function render(root, app, mode = 'letters') {
           <section class="panel">
             <strong>Vyber si</strong>
             <div class="char-grid ${isNumbers ? 'nums' : ''}">
-              ${chars.map((c) => `<button class="char m${app.store.mastery(kind, c)} ${c === target ? 'on' : ''}" data-char="${c}">${c}</button>`).join('')}
+              ${gridChars.map((c) => `<button class="char m${app.store.mastery(kind, c)} ${c === target ? 'on' : ''}" data-char="${c}">${c}</button>`).join('')}
             </div>
           </section>
           <section class="panel">
             <strong>Moje ${esc(target)} dnes</strong>
             <div class="thumbs" id="thumbs"></div>
           </section>
-          <button class="btn" id="show">Ukaž mi to</button>
-          <div class="helper small-helper">${THEMES[s.theme].helper}</div>
+          <button class="btn" id="show">${ICON.play}Ukaž mi to</button>
         </aside>
       </main>`;
 
@@ -436,6 +436,8 @@ export function render(root, app, mode = 'letters') {
 
     app.store.addDrawing(target, thumbnail());
     app.store.record(kind, target, misses <= 2);
+    // hvězdička: napsáno bez větších chyb (stejné měřítko jako „umí“ u písmen a číslic)
+    if (misses <= 2) app.store.goodToday(isNumbers ? 'writeNumbers' : 'writeLetters');
     const what = isNumbers ? 'Číslo' : 'Písmeno';
     await celebrate(app, `Výborně! ${what} ${target} je hotové.`, 1600, `Výborně! ${what} ${spokenChar(target)} je hotové.`);
     if (!alive()) return;

@@ -1,6 +1,6 @@
 // Rozklad čísel v domečku: 7 je 3 a kolik?
 import { BEAD_COLORS } from '../content.js';
-import { header, dots, rand, celebrate, wiggle } from '../ui.js';
+import { header, dots, rand, celebrate, wiggle, ICON } from '../ui.js';
 
 const PER_SET = 8;
 
@@ -24,11 +24,12 @@ export function render(root, app) {
     firstTry = true;
     showBeads = false;
     draw();
-    app.instruct(`V domečku bydlí číslo ${task.n}. | ${phrase('kolik')}`);
+    app.instruct(`V domečku bydlí číslo ${task.n}. | ${phrase()}`);
   }
 
-  // „7 je 3 a kolik?“ nebo „7 je kolik a 4?“
-  const phrase = (q) => (task.left ? `${task.n} je ${q} a ${task.b}?` : `${task.n} je ${task.a} a ${q}?`);
+  // „Kolik a 4 … je 7?“ nebo „3 a kolik … je 7?“
+  // Části oddělené „|“ hlas čte zvlášť s pauzou, takže jednotlivá čísla nezaniknou.
+  const phrase = () => (task.left ? `Kolik a ${task.b}, | je ${task.n}?` : `${task.a} a kolik, | je ${task.n}?`);
   const given = () => (task.left ? task.b : task.a);
   const missing = () => (task.left ? task.a : task.b);
 
@@ -47,7 +48,7 @@ export function render(root, app) {
           ${
             showBeads
               ? `<div class="mat-bars">${beads(task.a, BEAD_COLORS[1])}${beads(task.b, BEAD_COLORS[5])}</div>`
-              : '<button class="btn btn-small" id="help">Ukaž korálky</button>'
+              : `<button class="btn btn-small" id="help">${ICON.help}Ukaž korálky</button>`
           }
         </section>
         <aside class="side">
@@ -55,13 +56,13 @@ export function render(root, app) {
             <strong>Odpověď</strong>
             <div class="num-grid">${Array.from({ length: task.n + 1 }, (_, n) => `<button class="num ${answer === n ? 'on' : ''}" data-num="${n}">${n}</button>`).join('')}</div>
           </section>
-          <button class="btn btn-main" id="ok" ${answer === null ? 'disabled' : ''}>Hotovo</button>
+          <button class="btn btn-main" id="ok" ${answer === null ? 'disabled' : ''}>${ICON.check}Hotovo</button>
         </aside>
       </main>`;
     root.querySelector('#help')?.addEventListener('click', () => {
       showBeads = true;
       draw();
-      app.say(`Červené a modré korálky jsou dohromady ${task.n}. | Spočítej je.`);
+      app.say(`Červené a modré korálky jsou dohromady, | ${task.n}. | Spočítej je.`);
     });
     root.querySelectorAll('[data-num]').forEach((b) =>
       b.addEventListener('click', () => {
@@ -76,7 +77,7 @@ export function render(root, app) {
   async function submit() {
     if (answer === missing()) {
       app.store.result('decompose', firstTry, 1);
-      await celebrate(app, `${task.n} je ${task.a} a ${task.b}.`, 1700);
+      await celebrate(app, `${task.a} a ${task.b} je ${task.n}.`, 1700, `${task.a} a ${task.b}, | je ${task.n}.`);
       if (!alive()) return;
       if (app.taskCompleted('decompose')) return;
       index = (index + 1) % PER_SET;
@@ -88,7 +89,7 @@ export function render(root, app) {
       showBeads = true;
       draw();
       wiggle(root.querySelector('#ans'));
-      app.say(`${task.left ? `${wrong} a ${given()}` : `${given()} a ${wrong}`} je ${given() + wrong}. | V domečku ale bydlí ${task.n}. | Spočítej korálky a zkus to znovu.`);
+      app.say(`${task.left ? `${wrong} a ${given()}` : `${given()} a ${wrong}`}, | je ${given() + wrong}. | V domečku ale bydlí číslo ${task.n}. | Spočítej korálky a zkus to znovu.`);
     }
   }
 

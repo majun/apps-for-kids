@@ -1,6 +1,6 @@
 // Odčítání s korálky: ťuknutím korálky „odebírám“, zbytek spočítám.
 import { BEAD_COLORS } from '../content.js';
-import { header, dots, rand, plural, celebrate, wiggle } from '../ui.js';
+import { header, dots, rand, plural, celebrate, wiggle, ICON } from '../ui.js';
 
 const PER_SET = 8;
 const BEADS = ['korálek', 'korálky', 'korálků'];
@@ -60,7 +60,7 @@ export function render(root, app) {
             <strong>Odpověď</strong>
             <div class="num-grid">${tilesHtml}</div>
           </section>
-          <button class="btn btn-main" id="ok" ${answer === null ? 'disabled' : ''}>Hotovo</button>
+          <button class="btn btn-main" id="ok" ${answer === null ? 'disabled' : ''}>${ICON.check}Hotovo</button>
         </aside>
       </main>`;
 

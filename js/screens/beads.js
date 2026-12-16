@@ -1,5 +1,5 @@
 import { BEAD_COLORS, THEMES } from '../content.js';
-import { header, dots, rand, celebrate, wiggle } from '../ui.js';
+import { header, dots, rand, celebrate, wiggle, ICON } from '../ui.js';
 
 const PER_SET = 8;
 
@@ -63,8 +63,8 @@ export function render(root, app) {
             <strong>Odpověď</strong>
             <div class="num-grid">${tilesHtml}</div>
           </section>
-          <button class="btn" id="count">${counting ? 'Schovat počítání' : 'Spočítej korálky'}</button>
-          <button class="btn btn-main" id="ok" ${answer === null ? 'disabled' : ''}>Hotovo</button>
+          <button class="btn" id="count">${ICON.help}${counting ? 'Schovat počítání' : 'Spočítej korálky'}</button>
+          <button class="btn btn-main" id="ok" ${answer === null ? 'disabled' : ''}>${ICON.check}Hotovo</button>
         </aside>
       </main>`;
 

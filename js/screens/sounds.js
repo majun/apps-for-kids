@@ -1,5 +1,5 @@
 // Sluchová analýza: kde slyšíš hlásku (začátek / uprostřed / konec) a kolik hlásek má slovo.
-import { WORDS, VOWELS, letterName } from '../content.js';
+import { WORDS, VOWELS, MAX_WORD, letterName } from '../content.js';
 import { header, dots, pick, plural, celebrate, wiggle, learnedLetters } from '../ui.js';
 
 const PER_SET = 8;
@@ -16,7 +16,7 @@ const VOICELESS = new Set([...'PTŤKSŠCČFX']);
  * Vyřazeno: CH, OU, AU (dvě písmena, jedna hláska / dvojhláska), Ě (MĚ = mňe), X (= ks), Q, W
  * a DI/TI/NI (písmeno D zní jako Ď).
  */
-export const SOUND_WORDS = WORDS.filter((w) => !/CH|OU|AU|Ě|X|Q|W|[DTN][IÍ]/.test(w.w));
+export const SOUND_WORDS = WORDS.filter((w) => [...w.w].length <= MAX_WORD && !/CH|OU|AU|Ě|X|Q|W|[DTN][IÍ]/.test(w.w));
 
 /** Lze hlásku ve slově na daném místě slyšet tak, jak se píše? (spodoba: LEV zní „lef“) */
 function audible(word, i) {
@@ -38,7 +38,7 @@ export function position(word, ch) {
 
 export function makeTask(kind, level, known) {
   if (kind === 'count') {
-    const pool = SOUND_WORDS.filter((w) => level > 1 || [...w.w].length <= 4);
+    const pool = SOUND_WORDS; // krátká i delší slova (do 5 hlásek)
     const w = pick(pool);
     return { kind, word: w, answer: [...w.w].length };
   }

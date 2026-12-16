@@ -109,7 +109,16 @@ export class Store {
   }
 
   /** Adaptivní úroveň: po `upAfter` správných v řadě o úroveň výš, po 3 chybách v řadě níž. */
+  /** Úloha zvládnutá napoprvé (hvězdička na domovské obrazovce). */
+  goodToday(activity) {
+    const t = this.today();
+    t.good = t.good ?? {};
+    t.good[activity] = (t.good[activity] ?? 0) + 1;
+    this.save();
+  }
+
   result(activity, ok, maxLevel, upAfter = 5) {
+    if (ok) this.goodToday(activity);
     const s = (this.data.streaks[activity] ??= { ok: 0, miss: 0 });
     const lv = this.data.levels;
     if (ok) {

@@ -135,6 +135,12 @@ if (IS_DEV) {
     .catch(() => {});
 }
 
+// Tablet držíme na šířku (rozložení je pro něj navržené), telefon se může otáčet.
+// Zámek funguje jen v nainstalované aplikaci na celé obrazovce; jinde se tiše ignoruje.
+if (Math.min(screen.width, screen.height) >= 600) {
+  screen.orientation?.lock?.('landscape').catch(() => {});
+}
+
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
