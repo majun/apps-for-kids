@@ -1,6 +1,11 @@
 // Offline režim: s internetem se vždy načte nejnovější verze z webu,
 // bez internetu se použije poslední uložená kopie v tabletu.
-const VERSION = 'ucime-se-v8';
+const BUILD = 'v9';
+// Stabilní (/) a testovací (/dev/) verze mají každá své úložiště a navzájem si je nemažou.
+const SCOPE = new URL(self.registration.scope).pathname;
+const PREFIX = `ucime-se:${SCOPE}:`;
+const VERSION = PREFIX + BUILD;
+const isLegacy = (k) => /^ucime-se-v\d+$/.test(k); // staré názvy bez rozlišení verze
 const TIMEOUT_MS = 4000;
 const FILES = [
   './',
@@ -48,13 +53,16 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && (k.startsWith(PREFIX) || isLegacy(k))).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  // soubory testovací verze nechává stabilní verze na pokoji (má je na starosti její vlastní sw.js)
+  if (!SCOPE.endsWith('/dev/') && url.pathname.startsWith(SCOPE + 'dev/')) return;
   e.respondWith(networkFirst(e.request));
 });
 

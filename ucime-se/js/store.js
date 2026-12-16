@@ -1,7 +1,9 @@
 // Ukládání nastavení a pokroku do localStorage (data zůstávají jen v tabletu).
 import { DEFAULT_LETTER_ORDER } from './content.js';
 
-const KEY = 'ucime-se-v1';
+// Testovací verze (adresa …/dev/) má vlastní data, aby nepřepsala pokrok ve stabilní verzi.
+export const IS_DEV = /\/dev\//.test(globalThis.location?.pathname ?? '');
+const KEY = IS_DEV ? 'ucime-se-dev-v1' : 'ucime-se-v1';
 
 export const ACTIVITIES = [
   'beads', 'subtract', 'compare', 'missing', 'count', 'dictNumbers', 'decompose', 'numberline', 'writeNumbers',

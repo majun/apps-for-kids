@@ -1,4 +1,4 @@
-import { Store } from './store.js';
+import { Store, IS_DEV } from './store.js';
 import { speak, stopSpeaking } from './speech.js';
 import * as home from './screens/home.js';
 import * as beads from './screens/beads.js';
@@ -122,6 +122,18 @@ class App {
 }
 
 window.app = new App(document.getElementById('app'));
+
+// Testovací verze: štítek s názvem větve, ať je na tabletu jasné, co se zkouší.
+if (IS_DEV) {
+  const badge = document.createElement('div');
+  badge.className = 'dev-badge';
+  badge.textContent = 'TEST';
+  document.body.appendChild(badge);
+  fetch('./build.json', { cache: 'no-store' })
+    .then((r) => r.json())
+    .then((b) => (badge.textContent = `TEST: ${b.branch} (${b.sha})`))
+    .catch(() => {});
+}
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
