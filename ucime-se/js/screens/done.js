@@ -61,8 +61,8 @@ export function render(root, app) {
         </section>
         <section class="panel done-actions">
           <strong>Co teď?</strong>
-          <button class="btn btn-main" id="finish">Konec, jdu si hrát</button>
-          ${s.lockAfterGoal ? '' : '<a class="btn" href="#home">Ještě chvilku</a>'}
+          <button class="btn btn-main" id="finish">${ICON.home}Konec, jdu si hrát</button>
+          ${s.lockAfterGoal ? '' : '<a class="btn" href="#home">' + ICON.play + 'Ještě chvilku</a>'}
         </section>
       </div>
     </main>`;

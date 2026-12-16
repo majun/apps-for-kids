@@ -48,7 +48,7 @@ export function render(root, app) {
           ${
             showBeads
               ? `<div class="mat-bars">${beads(task.a, BEAD_COLORS[1])}${beads(task.b, BEAD_COLORS[5])}</div>`
-              : `<button class="btn btn-small" id="help">${ICON.help} Ukaž korálky</button>`
+              : `<button class="btn btn-small" id="help">${ICON.help}Ukaž korálky</button>`
           }
         </section>
         <aside class="side">
@@ -56,7 +56,7 @@ export function render(root, app) {
             <strong>Odpověď</strong>
             <div class="num-grid">${Array.from({ length: task.n + 1 }, (_, n) => `<button class="num ${answer === n ? 'on' : ''}" data-num="${n}">${n}</button>`).join('')}</div>
           </section>
-          <button class="btn btn-main" id="ok" ${answer === null ? 'disabled' : ''}>Hotovo</button>
+          <button class="btn btn-main" id="ok" ${answer === null ? 'disabled' : ''}>${ICON.check}Hotovo</button>
         </aside>
       </main>`;
     root.querySelector('#help')?.addEventListener('click', () => {
