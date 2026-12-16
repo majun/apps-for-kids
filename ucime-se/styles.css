@@ -407,3 +407,5 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   .board { min-height: 420px; }
   .equation { font-size: 60px; }
 }
+
+.dev-badge { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 999; pointer-events: none; padding: 2px 12px; border-radius: 10px 10px 0 0; background: #dc2626; color: #fff; font-size: 13px; font-weight: 800; opacity: 0.85; }

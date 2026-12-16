@@ -1,0 +1,65 @@
+name: Nasadit testovací verzi
+
+# Testovací verze z libovolné větve → https://majun.github.io/apps-for-kids/dev/
+# Spuštění: Actions › Nasadit testovací verzi › Run workflow
+#   - větev vyberte v „Use workflow from“, nebo
+#   - napište název větve do pole níže (má přednost).
+# Stabilní verzi v kořeni webu nemění.
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Větev k otestování (prázdné = větev vybraná v „Use workflow from“)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: ${{ inputs.branch != '' && inputs.branch || github.ref_name }}
+    steps:
+      - name: Stáhnout testovanou větev
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BRANCH }}
+          path: src
+
+      - name: Stáhnout gh-pages
+        run: |
+          git clone --quiet --no-checkout "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" site
+          cd site
+          if ! git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
+            echo "::error::Větev gh-pages ještě neexistuje. Nejdřív spusťte „Nasadit stabilní verzi“."
+            exit 1
+          fi
+          git checkout --quiet gh-pages
+
+      - name: Nahrát testovací verzi do dev/
+        run: |
+          mkdir -p site/dev
+          rsync -a --delete src/ucime-se/ site/dev/
+          SHA=$(git -C src rev-parse --short HEAD)
+          # podle tohoto souboru aplikace ukáže štítek TEST s názvem větve
+          printf '{"branch":"%s","sha":"%s","date":"%s"}\n' "$BRANCH" "$SHA" "$(date -u +%Y-%m-%dT%H:%MZ)" > site/dev/build.json
+          # nainstalovaná testovací aplikace má jiný název než stabilní
+          sed -i 's/"name": "Učíme se"/"name": "Učíme se (test)"/; s/"short_name": "Učíme se"/"short_name": "Test: Učíme se"/' site/dev/manifest.webmanifest
+          echo "SHA=$SHA" >> "$GITHUB_ENV"
+
+      - name: Publikovat
+        working-directory: site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Testovací verze: $BRANCH $SHA" || { echo "Beze změn."; exit 0; }
+          git push --quiet origin gh-pages
+          echo "Nasazeno z větve \`$BRANCH\` ($SHA): https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/dev/" >> "$GITHUB_STEP_SUMMARY"

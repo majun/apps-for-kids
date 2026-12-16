@@ -1,31 +1,54 @@
-name: Nasadit na GitHub Pages
+name: Nasadit stabilní verzi
+
+# Stabilní verze z větve main → https://majun.github.io/apps-for-kids/
+# Web se publikuje z větve gh-pages; testovací verzi ve složce dev/ nechává být.
 
 on:
   push:
-    branches: [main, claude/quirky-davinci-telfm3]
+    branches: [main]
     paths: ['ucime-se/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: gh-pages
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - name: Stáhnout main
+        uses: actions/checkout@v4
         with:
-          path: ucime-se
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          ref: main
+          path: src
+
+      - name: Stáhnout gh-pages (nebo založit)
+        run: |
+          git clone --quiet --no-checkout "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" site
+          cd site
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
+            git checkout --quiet gh-pages
+          else
+            git checkout --quiet --orphan gh-pages
+            git rm -rfq --cached . || true
+          fi
+
+      - name: Nahrát stabilní verzi (složka dev/ zůstane)
+        run: |
+          rsync -a --delete --exclude '.git/' --exclude 'dev/' --exclude '.nojekyll' src/ucime-se/ site/
+          touch site/.nojekyll
+
+      - name: Publikovat
+        working-directory: site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Beze změn."; exit 0; fi
+          git commit -qm "Stabilní verze: main ${GITHUB_SHA::7}"
+          git push --quiet origin gh-pages
+          echo "Nasazeno: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/" >> "$GITHUB_STEP_SUMMARY"
