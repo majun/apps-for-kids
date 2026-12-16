@@ -134,6 +134,20 @@ export class Pad {
     return this.cells.map((c, i) => (c.strokes.length ? i : -1)).filter((i) => i >= 0);
   }
 
+  /**
+   * Jednociferné číslo patří do pravého okénka (jednotky). Když dítě napíše
+   * jen do levého, přesuneme to doprava – okénka jsou stejně velká.
+   */
+  alignRight() {
+    if (this.cells.length !== 2) return;
+    const [l, r] = this.cells;
+    if (!l.strokes.length || r.strokes.length) return;
+    r.strokes = l.strokes;
+    l.strokes = [];
+    this.draw(l);
+    this.draw(r);
+  }
+
   strokes(i) {
     return this.cells[i].strokes;
   }
@@ -213,6 +227,7 @@ export async function check(app, pad, { kind, expected, state, options }) {
   const alive = app.alive();
   const labels = kind === 'number' ? DIGITS : LETTERS;
   const he = app.g('Napsal', 'Napsala');
+  if (kind === 'number') pad.alignRight();
   const filled = pad.filled();
   if (!filled.length) {
     app.say(kind === 'number' ? 'Nejdřív napiš číslo do okénka.' : 'Nejdřív napiš písmeno do okénka.');

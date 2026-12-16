@@ -77,7 +77,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .panel h2 { margin: 0; font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 12px; }
 .btn {
   min-height: 60px; padding: 0 20px; border-radius: 18px; border: 3px solid var(--ink);
-  background: #fff; font-size: 19px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-align: center;
+  background: #fff; font-size: 19px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center;
 }
 .btn-main { background: var(--accent); }
 .btn-small { min-height: 48px; font-size: 16px; }
@@ -407,3 +407,5 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   .board { min-height: 420px; }
   .equation { font-size: 60px; }
 }
+.hint-number { font-size: 110px; font-weight: 800; line-height: 1; color: var(--ink); display: flex; align-items: baseline; gap: 16px; }
+.hint-number span { font-size: 24px; font-weight: 700; color: #64748b; }

@@ -1,5 +1,5 @@
 import { layout, StrokeTracker, resample } from '../strokes.js';
-import { letterName, THEMES } from '../content.js';
+import { letterName } from '../content.js';
 import { header, ICON, celebrate, wiggle, esc } from '../ui.js';
 import { dayKey } from '../store.js';
 
@@ -15,10 +15,15 @@ export function render(root, app, mode = 'letters') {
     ? Array.from({ length: s.maxNumber + 1 }, (_, i) => String(i))
     : [...new Set([...(s.letterOrder || '').toUpperCase()].filter((c) => /[A-Z]/.test(c)))];
 
-  // Doporučený znak: střídá první čtyři ještě nezvládnuté (ne jen dva), po řadě podle školy.
+  // Doporučený znak. Písmena: střídá první čtyři ještě nezvládnutá, po řadě podle školy.
+  // Číslice: náhodně ze všech ještě nezvládnutých (jiná než ta právě hotová).
   const suggest = (current) => {
-    const open = chars.filter((c) => app.store.mastery(kind, c) < 2).slice(0, 4);
-    const pool = open.length ? open : chars;
+    const open = chars.filter((c) => app.store.mastery(kind, c) < 2);
+    if (isNumbers) {
+      const pool = (open.length ? open : chars).filter((c) => c !== current);
+      return pool.length ? pool[Math.floor(Math.random() * pool.length)] : chars[0];
+    }
+    const pool = open.length ? open.slice(0, 4) : chars;
     const i = pool.indexOf(current);
     return pool[(i + 1) % pool.length];
   };
@@ -68,7 +73,6 @@ export function render(root, app, mode = 'letters') {
             <div class="thumbs" id="thumbs"></div>
           </section>
           <button class="btn" id="show">Ukaž mi to</button>
-          <div class="helper small-helper">${THEMES[s.theme].helper}</div>
         </aside>
       </main>`;
 

@@ -30,6 +30,7 @@ export function render(root, app) {
   let firstTry;
   let pad;
   let counted;
+  let shown;
 
   function next() {
     task = makeTask(app.store.data.levels.count, max);
@@ -37,6 +38,7 @@ export function render(root, app) {
     state = {};
     firstTry = true;
     counted = 0;
+    shown = false;
     draw();
     app.instruct('Kolik obrázků vidíš? | Spočítej je a napiš číslo do okének.');
   }
@@ -48,6 +50,7 @@ export function render(root, app) {
         <section class="panel count-mat">
           <div class="frames">${itemsHtml(task.n, task.emoji)}</div>
           <button class="btn btn-small" id="again">Počítat znovu</button>
+          ${shown ? `<div class="hint-number" id="show"><span>Napiš:</span> ${task.n}</div>` : ''}
         </section>
         <aside class="side side-wide">
           <section class="panel pad-panel">
@@ -93,11 +96,12 @@ export function render(root, app) {
       index = (index + 1) % PER_SET;
       next();
     } else {
+      // nápověda: ukážeme správné číslo jako předlohu k opsání
       firstTry = false;
-      wiggle(root.querySelector('.frames'));
-      counted = 0;
-      root.querySelectorAll('.item.counted').forEach((b) => b.classList.remove('counted'));
-      app.say('Spočítej to ještě jednou. Ťukni na každý obrázek a počítej se mnou.');
+      shown = true;
+      draw();
+      wiggle(root.querySelector('#show'));
+      app.say(`To je ${r.value}. | Obrázků je ${task.n}. | Opiš číslo ${task.n} do okénka.`);
     }
   }
 
